@@ -1,7 +1,7 @@
 COACH · NAVIGATION REDESIGN (header)
 ====================================
 
-Online:  https://nav-deck.vercel.app
+Online:  [https://nav-deck.vercel.app](https://nav-deck-three.vercel.app/)
 
 Qué hay acá
 - index.html   Visor con el panel flotante: Device (Desktop / Mobile), Option (Current, V1, V2, V3),
