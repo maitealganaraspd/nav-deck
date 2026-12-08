@@ -77,9 +77,10 @@ body[data-s="transparent"],body[data-s="white"]{--fg:#000}
 .ub .txt a.on::after{opacity:1}
 .ub .txt a.on{color:#fff;font-weight:500}
 /* V2 mobile utility bar (Figma): "Visit [other brand logo]" left, "Get gifts by 12/24." right, 12px gutters */
-.ub.v2m{justify-content:space-between;font-family:"HNLT Roman","Helvetica Neue",Helvetica,Arial,sans-serif;font-stretch:100%;font-size:8px}
-.ub.v2m .vis{display:flex;align-items:center;gap:6px;text-transform:uppercase;letter-spacing:.12em}
-.ub.v2m .vis a{display:inline-flex;align-items:center;line-height:0}
+.ub.v2m{justify-content:space-between;background:#161616;font-family:var(--font);font-size:8px;line-height:1.4}
+.ub.v2m .vis{display:flex;align-items:center;gap:8px;text-transform:uppercase;letter-spacing:1.5px;font-weight:500;color:var(--mute)}
+.ub.v2m .vis a{display:inline-flex;align-items:center;line-height:0;color:#fff}
+.ub.v2m .gift{color:#fff;font-weight:400;white-space:nowrap}
 .ub.v2m .gift u{text-underline-offset:2px}
 
 /* Current state (coach.com, measured live): promo 34 + brand tabs 40 on #333, white row 96 + menu row 48; 1320 column */
@@ -340,7 +341,7 @@ function header(){
   if(v==='v1') return {ub:0,nav:36,html:`
       <div class="nav"><div class="brands">${sw('coach',mark('COACH',H_.v1m,'Coach'),'b'+(o?'':' on'))}${sw('outlet',`<span style="display:inline-flex;margin-left:-3px">${mark('OUTLET',7.77,'Coach Outlet')}</span>`,'b'+(o?' on':''))}</div>${icons(['bag','menu'])}</div>`};
   if(v==='v2') return {ub:32,nav:48,html:`
-      <div class="ub v2m" style="height:32px"><span class="vis">Visit ${o?sw('coach',mark('COACH',H_.v2tab,'Coach')):sw('outlet',mark('OUTLET',7.02,'Coach Outlet'))}</span><span class="gift"><u>Get gifts by 12/24.</u></span></div>
+      <div class="ub v2m" style="height:32px"><span class="vis">Visit ${o?sw('coach',mark('COACH',H_.v2tab,'Coach')):sw('outlet',mark('OUTLET',6.8,'Coach Outlet'))}</span><span class="gift"><u>Get gifts by 12/24.</u></span></div>
       <div class="nav">${brandLogo(H_.v2m)}${icons(['search','bag','menu'])}</div>`};
   return {ub:31,nav:48,html:`
       <div class="ub" style="height:31px"><div class="txt">${sw('coach','<span class="t">Coach</span>',o?'':'on')}${sw('outlet','<span class="t">Coach Outlet</span>',o?'on':'')}</div><span class="r" style="font-family:var(--font);font-stretch:125%"><span class="t">Get gifts delivered by 12/24.</span></span></div>
@@ -354,7 +355,7 @@ function header(){
 const OUT_K=0.9957;
 function logoOutlet(coachH){ return mark('OUTLET',+(coachH*OUT_K).toFixed(2),'Coach Outlet'); }
 // Heights from the Figma widths: COACH h = width × 13/114
-const H_={v1d:12.45,v2d:15.5,v3d:15.5,v1m:7.81,v2m:13.34,v3m:13.34,v2tab:7.05};
+const H_={v1d:12.45,v2d:15.5,v3d:15.5,v1m:7.81,v2m:13.8,v3m:13.34,v2tab:7.05};
 // Main menu follows the live sites: coach.com ends with Coachtopia, Coach Outlet (coach.com/shop/outlet) ends with Sale.
 const MENU={coach:["Women","Men","Bags","New","Gifts","Coachtopia"],outlet:["Women","Men","Bags","New","Gifts","Sale"]};
 function menu(){ return `<nav class="menu swap">${MENU[state.brand].map(k=>k==='Coachtopia'?`<a class="ct" data-go="plp">${mark('COACHTOPIA',15,'Coachtopia')}</a>`:`<a data-go="plp">${k}</a>`).join('')}</nav>`; }
