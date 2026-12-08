@@ -48,6 +48,9 @@ body[data-s="transparent"] .nav{background:transparent}
 body[data-s="white"] .nav{background:#fff}
 .navlayer{position:fixed;left:0;right:0;top:0;z-index:51}
 body[data-s="gradient"]{--fg:#fff}
+/* Light hero: white-text header switches to black text and a light scrim so the nav stays legible */
+body[data-s="gradient"][data-tone="light"]{--fg:#000}
+body[data-s="gradient"][data-tone="light"] .nav{background:linear-gradient(180deg,rgba(255,255,255,.6),rgba(255,255,255,0))}
 body[data-s="transparent"],body[data-s="white"]{--fg:#000}
 .mk{display:inline-flex;align-items:center;color:inherit;line-height:0}
 .mk svg{height:100%;width:auto;display:block}
@@ -469,7 +472,7 @@ function layout(){
   const b=document.querySelector('.buy'); if(b) b.style.top=(hdrH+0)+'px';
 }
 function render(){
-  document.body.dataset.v=state.v; document.body.dataset.s=state.s; document.body.dataset.store=state.brand; document.body.dataset.page=state.page;
+  document.body.dataset.v=state.v; document.body.dataset.s=state.s; document.body.dataset.tone=state.hero; document.body.dataset.store=state.brand; document.body.dataset.page=state.page;
   const view=document.getElementById('view');
   view.innerHTML=state.page==='plp'?vPLP():state.page==='pdp'?vPDP():vHome();
   layout(); bindGallery();
