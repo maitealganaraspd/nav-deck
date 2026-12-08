@@ -1,0 +1,196 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Navigation Redesign</title>
+<meta name="description" content="Header options for switching between Coach and Coach Outlet: one viewer with controls for header treatment, device and hero image">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..800&display=swap">
+<script src="brand.js?v=3" defer></script>
+<style>
+/* One viewer instead of a slide per design: the toolbar picks the option (arrows), header treatment, device and hero image. */
+:root{
+  --bg:#0d0d0d; --bar:#111; --fg:#fff; --fg-2:rgba(255,255,255,.56); --rule:rgba(255,255,255,.14);
+  --seg:#1e1e1e; --seg-on:#fff; --stage:#e4e4e4; --ease:cubic-bezier(.22,.61,.36,1);
+  --font:"HNLT Ex","Archivo","Helvetica Neue",Helvetica,Arial,sans-serif; --bar-h:64px;
+  color-scheme:dark;
+}
+@font-face{font-family:"HNLT Ex";src:local("HelveticaNeueLTPro-Ex"),local("Helvetica Neue LT Pro 53 Extended");font-weight:100 450}
+@font-face{font-family:"HNLT Ex";src:local("HelveticaNeueLTPro-MdEx"),local("Helvetica Neue LT Pro 63 Medium Extended");font-weight:451 900}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0;overflow:hidden;background:var(--bg);color:var(--fg)}
+body{font-family:var(--font);font-stretch:125%;font-size:12px;-webkit-font-smoothing:antialiased}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer}
+:focus-visible{outline:2px solid #fff;outline-offset:2px}
+
+/* Floating control window: vertical stack, draggable by its title row, collapsible */
+.panel{position:fixed;right:20px;bottom:20px;width:268px;z-index:20;background:rgba(17,17,17,.94);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);border:1px solid var(--rule);border-radius:14px;box-shadow:0 18px 50px -12px rgba(0,0,0,.45);color:var(--fg);user-select:none}
+.ph{display:flex;align-items:center;gap:8px;padding:10px 10px 10px 14px;cursor:grab;touch-action:none}
+.ph:active{cursor:grabbing}
+.lockup{display:flex;align-items:center;gap:6px;font-size:9px;letter-spacing:.04em;white-space:nowrap}
+.lockup .x{opacity:.5}
+.lockup .bd{height:10.65px;width:auto;display:block;transform:translateY(-1.19px)}
+.sum{margin-left:auto;font-size:10px;color:var(--fg-2);white-space:nowrap;display:none}
+.min{width:24px;height:24px;border-radius:6px;display:grid;place-items:center;color:var(--fg-2);margin-left:auto;flex:none}
+.min:hover{background:#2a2a2a;color:#fff}
+.min svg{width:12px;height:12px}
+.pb{display:grid;gap:14px;padding:4px 14px 14px;border-top:1px solid var(--rule);padding-top:14px}
+.panel.closed .pb{display:none}
+.panel.closed .sum{display:none}
+.panel.closed .min{margin-left:auto}
+.panel.closed .min svg{transform:rotate(180deg)}
+.ver{display:grid;gap:8px}
+.vrow{display:flex;align-items:center;gap:6px}
+.arr{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;background:var(--seg);flex:none}
+.arr:hover{background:#2a2a2a}
+.arr svg{width:13px;height:13px}
+.pips{display:flex;gap:4px;flex:1}
+.pips{background:var(--seg);border-radius:18px;padding:3px}
+.pips button{flex:1;height:26px;border-radius:14px;font-size:11px;color:var(--fg-2);transition:background .2s,color .2s}
+.pips button[aria-pressed="true"]{background:var(--seg-on);color:#000}
+.vname b{display:block;font-size:13px;font-weight:500}
+.vname span{display:block;color:var(--fg-2);font-size:11px;line-height:1.45;margin-top:3px}
+.grp{display:grid;gap:6px}
+.grp > span{font-size:9px;letter-spacing:.14em;text-transform:uppercase;color:var(--fg-2)}
+.seg{display:flex;background:var(--seg);border-radius:18px;padding:3px}
+.seg button{flex:1;height:26px;padding:0 6px;border-radius:14px;font-size:11px;color:var(--fg-2);white-space:nowrap;display:flex;align-items:center;justify-content:center;gap:5px;transition:background .2s,color .2s}
+.seg button[aria-pressed="true"]{background:var(--seg-on);color:#000}
+/* Controls that don't apply to the selected option (Current: the live header is always the white bar) */
+.grp.off{opacity:.35}
+.seg button.na{opacity:.35;pointer-events:none}
+.grp.off .seg{pointer-events:none}
+.grp.off .seg button[aria-pressed="true"]{background:transparent;color:var(--fg-2)}
+.seg .sw{width:10px;height:10px;border-radius:50%;box-shadow:inset 0 0 0 1px rgba(255,255,255,.35);flex:none}
+.keys{font-size:10px;line-height:1.8;color:var(--fg-2);border-top:1px solid var(--rule);padding-top:10px}
+.keys kbd{font:inherit;color:#fff;background:#2a2a2a;border-radius:4px;padding:0 5px;margin-right:4px}
+body.dragging .stage{pointer-events:none}
+
+/* Stage */
+.stage{position:fixed;inset:0;background:var(--stage)}
+.desk{position:absolute;inset:0}
+.desk iframe{position:absolute;inset:0;width:100%;height:100%;border:0;background:#fff;display:block}
+.mob{position:absolute;inset:0;display:grid;place-items:center;padding:24px 0}
+.phone{width:calc(375px * var(--s,1));height:calc(812px * var(--s,1));border-radius:calc(46px * var(--s,1));background:#111;padding:calc(10px * var(--s,1));box-shadow:0 30px 80px -20px rgba(0,0,0,.35),0 0 0 1px rgba(0,0,0,.08)}
+.screen{width:100%;height:100%;border-radius:calc(36px * var(--s,1));overflow:hidden;position:relative;background:#fff}
+.ios{position:absolute;left:0;top:0;width:375px;height:98px;background:#f7f7f7;transform:scale(var(--si,1));transform-origin:0 0;z-index:1;font-family:-apple-system,"SF Pro Text","SF Pro",system-ui,sans-serif;color:#000}
+.ios .tm{position:absolute;left:16px;top:22px;width:122px;text-align:center;font-size:17px;font-weight:600;line-height:20px;letter-spacing:-.2px}
+.ios .di{position:absolute;left:126px;top:14px;width:124px;height:36px;border-radius:18px;background:#000}
+.ios .st{position:absolute;left:262px;top:26px;width:79px;height:14px;fill:currentColor}
+.ios .st path{fill:currentColor}
+.ios .url{position:absolute;left:140px;top:58px;width:96px;height:28px;border-radius:24px;display:grid;place-items:center;font-size:12px;font-weight:510;letter-spacing:.12px;color:#1a1a11;background:rgba(255,255,255,.7);box-shadow:0 2px 40px rgba(0,0,0,.1),inset 0 1.5px 1px rgba(255,255,255,.6),inset 0 .5px 0 rgba(0,0,0,.1),0 0 0 .5px rgba(0,0,0,.06)}
+.screen iframe{position:absolute;left:0;top:calc(98px * var(--si,1));width:375px;height:739px;border:0;transform:scale(var(--si,1));transform-origin:0 0;background:#fff}
+[hidden]{display:none!important}
+
+@media (max-width:600px){ .panel{right:8px;bottom:8px;width:240px} }
+</style>
+</head>
+<body>
+<aside class="panel" id="panel" role="toolbar" aria-label="Prototype controls">
+  <div class="ph" id="ph" title="Drag to move">
+    <span class="lockup"><span class="client" data-brand="coach" data-h="9">COACH</span><span class="x">×</span><svg class="bd" viewBox="0 0 208.3 27.7" role="img" aria-label="BASIC/DEPT®" fill="currentColor"><path d="M0 24.1h11.7c5.5 0 8.7-2.3 8.7-6.8 0-2.8-1.7-4.5-4.1-5.3 2-.9 3.4-2.6 3.4-5.3 0-3.5-2.2-5.9-7.5-5.9H0zM13.1 7.9c0 1.6-1 2.4-3.2 2.4H6.4V5.5h3.5c2.2 0 3.2.8 3.2 2.4m.7 9c0 1.7-1 2.4-3.3 2.4H6.4v-4.9h4.2c2.2 0 3.2.8 3.2 2.5M38.2 24.1h6.7L36.8.7h-8.4l-8.1 23.4h6.5l1.2-3.8h9.1zM32.5 5.9l2.9 9.5h-5.9zM55.1 24.5c6.3 0 10.3-3 10.3-7.7 0-3.8-2.5-5.8-6.5-6.6l-5.1-1c-2-.4-2.6-1-2.6-2.1S52.4 5 54.5 5c2.4 0 4.1 1 4.2 3.1H65C65 2.5 60.3.3 54.5.3c-5.6 0-9.7 2.8-9.7 7.3 0 3.8 2.5 5.8 6.5 6.6l5.1 1c2 .4 2.6 1 2.6 2.1 0 1.5-1.4 2.3-3.7 2.3-2.6 0-4.5-1.3-4.6-3.8h-6.3c.2 5.5 3.7 8.7 10.7 8.7M67.3 24.1h6.4V.7h-6.4zM82 12.4c0-3.9 2.1-6.8 5.6-6.8 2.9 0 4.7 1.7 5.1 3.7h6.7C98.8 3.2 93.6.2 87.7.2 80 .2 75.4 5 75.4 12.3s4.5 12.1 12.3 12.1c6 0 11.2-2.9 11.8-9.1h-6.7c-.4 2.1-2.1 3.7-5.1 3.7-3.6.2-5.7-2.7-5.7-6.6M113.7 0h-5.2l-10 27.7h5.2zM137.8 12.4c0-6.6-3.6-11.7-12.8-11.7h-9.8v23.4h9.8c9.2 0 12.8-5.1 12.8-11.7m-6.6 0c0 4.6-2.6 6.3-6.2 6.3h-3.3V6.1h3.3c3.6 0 6.2 1.7 6.2 6.3M139.5 24.1H158v-5.3h-12.2v-4h10.7V9.7h-10.7V6.1h11.9V.7h-18.2zM180 8.9c0-5.9-3.8-8.1-9.6-8.1h-10.1v23.4h6.4V17h3.8c5.7 0 9.5-2.2 9.5-8.1m-6.6 0c0 2.3-1.1 3.2-3.7 3.2h-3.1V5.6h3.1c2.6 0 3.7 1 3.7 3.3M181 6.2h7.4v17.9h6.4V6.2h7.4V.7H181zM203.5 23.7c-2.6 0-4.8-2.1-4.8-4.8 0-2.6 2.1-4.8 4.8-4.8s4.8 2.1 4.8 4.8c0 2.6-2.2 4.8-4.8 4.8m0-8.8c-2.2 0-4 1.8-4 4s1.8 4 4 4 4-1.8 4-4-1.8-4-4-4"/><path d="M204 17.2h-1.4v1.6h1.4c.5 0 .7-.3.7-.8s-.3-.8-.7-.8m-.1-.8c1.2 0 1.8.5 1.8 1.6 0 .6-.3 1.1-.9 1.3l1.2 1.8h-1.2l-1.1-1.6h-1.2v1.6h-1.1v-4.7z"/></svg></span>
+    <span class="sum" id="sum"></span>
+    <button type="button" class="min" id="min" aria-label="Collapse controls" aria-expanded="true"><svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.4"><path d="m3 4.5 3 3 3-3"/></svg></button>
+  </div>
+  <div class="pb">
+    <div class="grp"><span>Device</span><div class="seg" id="segD"></div></div>
+    <div class="grp"><span>Option</span>
+      <div class="vrow">
+        <div class="pips" id="pips"></div>
+      </div>
+    </div>
+    <div class="grp" id="gF"><span>Header</span><div class="seg" id="segF"></div></div>
+    <div class="grp" id="gH"><span>Background</span><div class="seg" id="segH"></div></div>
+  </div>
+</aside>
+
+<main class="stage">
+  <div class="desk" id="desk"><iframe id="fDesk" title="Desktop prototype"></iframe></div>
+  <div class="mob" id="mob" hidden><div class="phone"><div class="screen"><div class="ios" aria-hidden="true"><span class="tm">9:41</span><i class="di"></i><svg class="st" viewBox="0 0 79 14"><path d="M17 .67a1 1 0 0 0-1 1V12a1 1 0 0 0 1 1h1.33a1 1 0 0 0 1-1V1.67a1 1 0 0 0-1-1H17ZM10.67 4.33a1 1 0 0 1 1-1H13a1 1 0 0 1 1 1V12a1 1 0 0 1-1 1h-1.33a1 1 0 0 1-1-1V4.33ZM6.33 6a1 1 0 0 0-1 1v5a1 1 0 0 0 1 1h1.34a1 1 0 0 0 1-1V7a1 1 0 0 0-1-1H6.33ZM1 8.33a1 1 0 0 0-1 1V12a1 1 0 0 0 1 1h1.33a1 1 0 0 0 1-1V9.33a1 1 0 0 0-1-1H1Z"/><path fill-rule="evenodd" d="M35.16 3.23c2.47 0 4.84.96 6.63 2.67.13.13.35.13.48 0l1.29-1.31a.36.36 0 0 0 0-.51 12.27 12.27 0 0 0-16.79 0 .36.36 0 0 0 0 .51l1.29 1.31c.13.13.35.13.48 0a9.54 9.54 0 0 1 6.62-2.67Zm0 4.27c1.36 0 2.66.51 3.67 1.43.13.13.35.13.48-.01l1.29-1.31a.36.36 0 0 0-.01-.52 7.97 7.97 0 0 0-10.86 0 .36.36 0 0 0 0 .52l1.28 1.31c.13.14.35.14.48.01a5.4 5.4 0 0 1 3.67-1.43Zm2.58 2.87a.36.36 0 0 1-.11.26l-2.22 2.27a.34.34 0 0 1-.49 0l-2.22-2.27a.36.36 0 0 1 .01-.51 3.85 3.85 0 0 1 5.02 0c.07.06.11.16.01.25Z"/><path d="M52.99 6.6c0-1.5 0-2.24.29-2.81.26-.5.67-.91 1.17-1.17.57-.29 1.32-.29 2.81-.29h12.47c1.49 0 2.24 0 2.81.29.5.26.91.67 1.17 1.17.29.57.29 1.32.29 2.81v.46c0 1.5 0 2.24-.29 2.81-.26.5-.67.91-1.17 1.17-.57.29-1.32.29-2.81.29H57.26c-1.49 0-2.24 0-2.81-.29-.5-.26-.91-.67-1.17-1.17-.29-.57-.29-1.32-.29-2.81V6.6Z"/><path opacity=".4" fill-rule="evenodd" d="M69.51.33H57.47c-2.4 0-3.6 0-4.53.38a4.5 4.5 0 0 0-2.44 2.44c-.38.93-.38 2.13-.38 4.53s0 3.6.38 4.53a4.5 4.5 0 0 0 2.44 2.44c.93.38 2.13.38 4.53.38h12.04c2.4 0 3.6 0 4.53-.38a4.5 4.5 0 0 0 2.44-2.44c.38-.93.38-2.13.38-4.53s0-3.6-.38-4.53A4.5 4.5 0 0 0 74.04.71C73.11.33 71.91.33 69.51.33ZM57.49 1.33h12c2.2 0 3.3 0 4.02.3a3.5 3.5 0 0 1 1.9 1.9c.3.72.3 1.82.3 4.02s0 3.3-.3 4.02a3.5 3.5 0 0 1-1.9 1.9c-.72.3-1.82.3-4.02.3h-12c-2.2 0-3.3 0-4.02-.3a3.5 3.5 0 0 1-1.9-1.9c-.3-.72-.3-1.82-.3-4.02s0-3.3.3-4.02a3.5 3.5 0 0 1 1.9-1.9c.72-.3 1.82-.3 4.02-.3Z"/><path opacity=".4" d="M76.99 4.83a2.17 2.17 0 0 1 0 4v-4Z"/></svg><span class="url">coach.com</span></div><iframe id="fMob" title="Mobile prototype"></iframe></div></div></div>
+</main>
+
+<script>
+const VERS=[
+  {id:"v0",short:"Current",name:"Current · coach.com",desc:"Live header today: brand tabs in the dark bar, white logo row and menu"},
+  {id:"v1",name:"V1 · Logos in nav",desc:"Coach and Coach Outlet logos side by side in the nav, the active brand underlined"},
+  {id:"v2",name:"V2 · Logos in top bar",desc:"Small brand logos in the dark utility bar, one brand logo in the nav"},
+  {id:"v3",name:"V3 · Text in top bar",desc:"Brand names as text in the dark utility bar, one brand logo in the nav"}
+];
+// Header treatments, named by the text colour / bar:
+// White = white text over a dark gradient · Black = black text, no background · Solid = white bar · Blend = adapts to the background
+// Header: Transparent = white text over the hero (gradient behind) · Solid = white bar, black text
+const FILL=[["transparent","Transparent"],["solid","Solid"]];
+const STY_ID=f=>f==='solid'?'white':'gradient';
+const FROM_ID={gradient:"transparent",transparent:"transparent",blend:"transparent",white:"solid"};
+const DEV=[["desktop","Desktop"],["mobile","Mobile"]];
+const HERO=[["dark","Dark","#3b2a22"],["mid","Mid","#7d6a5c"],["light","Light","#e8dccb"]];
+const S={v:1,f:"solid",d:"desktop",h:"mid"};
+
+const seg=(el,list,key,sw)=>{el.innerHTML=list.map(([id,l,c])=>`<button type="button" data-k="${key}" data-id="${id}">${c?`<i class="sw" style="background:${c}"></i>`:''}${l}</button>`).join('');};
+seg(document.getElementById('segF'),FILL,'f'); seg(document.getElementById('segD'),DEV,'d'); seg(document.getElementById('segH'),HERO,'h');
+document.getElementById('pips').innerHTML=VERS.map((v,i)=>`<button type="button" data-v="${i}" aria-label="${v.name}">${v.short||v.id.toUpperCase()}</button>`).join('');
+
+const fDesk=document.getElementById('fDesk'), fMob=document.getElementById('fMob');
+const isCur=()=>VERS[S.v].id==='v0';
+const want=()=>isCur()?'v0-white~hero-mid':`${VERS[S.v].id}-${STY_ID(S.f)}~hero-${S.h}`;
+function load(f){
+  const h=want(); const cur=f.getAttribute('src')||'';
+  if(cur.startsWith('header.html')){ try{ f.contentWindow.location.hash=h; f.setAttribute('src','header.html#'+h); return; }catch(_){ } }
+  f.setAttribute('src','header.html#'+h);
+}
+function fit(){
+  const st=document.querySelector('.stage'); const H=st.clientHeight-48, W=st.clientWidth-32;
+  const s=Math.min(1,H/812,W/375); const r=document.documentElement.style;
+  r.setProperty('--s',s.toFixed(4)); r.setProperty('--si',((375*s-20*s)/375).toFixed(4));
+}
+function apply(push){
+  const V=VERS[S.v];
+  document.getElementById('pips').title=V.name;
+  ['gF','gH'].forEach(id=>{const g=document.getElementById(id); g.classList.toggle('off',isCur()); g.setAttribute('aria-disabled',isCur()); g.querySelectorAll('button').forEach(b=>b.disabled=isCur());});
+  document.querySelectorAll('#pips button').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.v===S.v));
+  document.querySelectorAll('.seg button').forEach(b=>b.setAttribute('aria-pressed',S[b.dataset.k]===b.dataset.id));
+  const m=S.d==='mobile';
+  document.getElementById('desk').hidden=m; document.getElementById('mob').hidden=!m;
+  load(m?fMob:fDesk);
+  const h=`#${V.id}/${STY_ID(S.f)}/${S.d}/${S.h}`; if(push&&location.hash!==h) history.replaceState(null,'',h);
+}
+function set(k,val){ S[k]=val; apply(true); }
+function step(d){ S.v=(S.v+d+VERS.length)%VERS.length; apply(true); }
+document.getElementById('pips').addEventListener('click',e=>{const b=e.target.closest('[data-v]');if(b){S.v=+b.dataset.v;apply(true);}});
+document.querySelector('.pb').addEventListener('click',e=>{const b=e.target.closest('[data-k]');if(b) set(b.dataset.k,b.dataset.id);});
+// Collapse + drag the floating window (position and state remembered per viewer)
+const panel=document.getElementById('panel'), ph=document.getElementById('ph'), minB=document.getElementById('min');
+const store={get(k){try{return JSON.parse(localStorage.getItem('navdeck.'+k));}catch(_){return null;}},set(k,v){try{localStorage.setItem('navdeck.'+k,JSON.stringify(v));}catch(_){}}};
+function setClosed(c){panel.classList.toggle('closed',c);minB.setAttribute('aria-expanded',!c);minB.setAttribute('aria-label',c?'Expand controls':'Collapse controls');store.set('closed',c);}
+minB.onclick=e=>{e.stopPropagation();setClosed(!panel.classList.contains('closed'));};
+setClosed(!!store.get('closed'));
+function place(x,y){const r=panel.getBoundingClientRect();x=Math.max(8,Math.min(innerWidth-r.width-8,x));y=Math.max(8,Math.min(innerHeight-r.height-8,y));panel.style.left=x+'px';panel.style.top=y+'px';panel.style.right='auto';panel.style.bottom='auto';}
+const pos=store.get('pos'); if(pos) requestAnimationFrame(()=>place(pos.x,pos.y));
+ph.addEventListener('pointerdown',e=>{ if(e.target.closest('button')) return; const r=panel.getBoundingClientRect(), ox=e.clientX-r.left, oy=e.clientY-r.top;
+  ph.setPointerCapture(e.pointerId); document.body.classList.add('dragging');
+  const mv=ev=>place(ev.clientX-ox,ev.clientY-oy);
+  const up=()=>{ph.removeEventListener('pointermove',mv);ph.removeEventListener('pointerup',up);document.body.classList.remove('dragging');const r2=panel.getBoundingClientRect();store.set('pos',{x:r2.left,y:r2.top});};
+  ph.addEventListener('pointermove',mv); ph.addEventListener('pointerup',up); });
+addEventListener('resize',()=>{ if(panel.style.left){const r=panel.getBoundingClientRect();place(r.left,r.top);} });
+function key(k){
+  if(k==='ArrowRight'||k===']'||k==='PageDown') step(1);
+  else if(k==='ArrowLeft'||k==='['||k==='PageUp') step(-1);
+  else if(/^[0-3]$/.test(k)){S.v=+k;apply(true);}
+  else if(/^[sth]$/i.test(k)&&isCur()) return true;
+  else if(/^[st]$/i.test(k)) set('f',k.toLowerCase()==='s'?'solid':'transparent');
+  else if(/^[dm]$/i.test(k)) set('d',k.toLowerCase()==='d'?'desktop':'mobile');
+  else if(/^h$/i.test(k)){const i=HERO.findIndex(x=>x[0]===S.h);set('h',HERO[(i+1)%HERO.length][0]);}
+  else return false; return true;
+}
+document.addEventListener('keydown',e=>{ if(e.metaKey||e.ctrlKey||e.altKey) return; if(key(e.key)) e.preventDefault(); });
+// Keys pressed inside the prototype are forwarded by embed.js
+window.addEventListener('message',e=>{ if(e.data&&e.data.deckKey) key(e.data.deckKey); });
+// Shareable state: #v2/white/mobile/dark
+(function(){ const [v,s,d,h]=location.hash.slice(1).split('/');
+  const vi=VERS.findIndex(x=>x.id===v); if(vi>-1) S.v=vi;
+  if(FROM_ID[s]) S.f=FROM_ID[s]; if(DEV.some(x=>x[0]===d)) S.d=d; if(HERO.some(x=>x[0]===h)) S.h=h; })();
+addEventListener('resize',fit); fit(); apply(false);
+</script>
+</body>
+</html>

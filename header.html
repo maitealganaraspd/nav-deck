@@ -1,0 +1,523 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Header Options</title>
+<script src="embed.js?v=2"></script>
+<script src="brand.js?v=3"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..700&display=swap">
+<style>
+/* Header explorations for the Coach / Coach Outlet switch.
+   Three header options (V1–V3) × three treatments (gradient + white text, transparent + black text, solid white).
+   Measurements follow the Figma "Options" section: 1440 desktop reference, 375 mobile. */
+:root{
+  --bg:#fff; --ink:#000; --ink-2:#4a4a4a; --line:#e1e1e1; --tile:#f0f0f0; --dark:#262626; --mute:#949494;
+  --font:"HNLT Ex","Archivo","Helvetica Neue",Helvetica,Arial,sans-serif;
+  --gutter:20px; --col:1400px; --side:max(var(--gutter),calc((100% - var(--col)) / 2)); --fg:#fff; --ub:23px; --nav:60px; --dur:.25s;
+  color-scheme:light;
+}
+@font-face{font-family:"HNLT Roman";src:local("HelveticaNeueLTPro-Roman"),local("Helvetica Neue LT Pro 55 Roman")}
+@font-face{font-family:"HNLT Ex";src:local("HelveticaNeueLTPro-Ex"),local("Helvetica Neue LT Pro 53 Extended");font-weight:100 450}
+@font-face{font-family:"HNLT Ex";src:local("HelveticaNeueLTPro-MdEx"),local("Helvetica Neue LT Pro 63 Medium Extended");font-weight:451 900}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--ink)}
+body{font-family:var(--font);font-stretch:125%;font-size:12px;line-height:1.4;-webkit-font-smoothing:antialiased}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer}
+a{color:inherit;text-decoration:none;cursor:pointer}
+img{display:block;max-width:100%}
+[hidden]{display:none!important}
+:focus-visible{outline:2px solid currentColor;outline-offset:2px}
+
+/* ---------- Header ---------- */
+.hdr{position:fixed;top:0;left:0;right:0;z-index:50;background:var(--dark)}
+/* (solid grey behind stacked bars: no seam shows when the prototype is scaled) */
+.ub{height:var(--ub);background:var(--dark);color:#fff;display:flex;align-items:center;padding:0 var(--side);font-size:10px;position:relative}
+/* Utility text is centred on its cap height, not the line box (the line box puts caps ~0.18em high) */
+.ub .promo{position:absolute;left:50%;transform:translate(-50%,.18em);white-space:nowrap}
+.ub .r .t,.ub .txt .t{position:relative;top:.18em}
+.ub > a{display:inline-flex;align-items:center;height:100%}
+.ub .promo u{text-underline-offset:2px}
+.ub .r{margin-left:auto;display:flex;align-items:center;gap:2px;font-family:"HNLT Roman","Helvetica Neue",Helvetica,Arial,sans-serif;font-stretch:100%;font-size:12px}
+.ub .r svg{width:24px;height:24px}
+.nav{height:var(--nav);color:var(--fg);display:flex;align-items:center;padding:0 var(--side);position:relative;transition:background-color .3s,color .3s}
+body[data-s="gradient"] .nav{background:linear-gradient(180deg,rgba(51,51,51,.6),rgba(51,51,51,0))}
+body[data-s="transparent"] .nav{background:transparent}
+body[data-s="white"] .nav{background:#fff}
+.navlayer{position:fixed;left:0;right:0;top:0;z-index:51}
+body[data-s="gradient"]{--fg:#fff}
+body[data-s="transparent"],body[data-s="white"]{--fg:#000}
+.mk{display:inline-flex;align-items:center;color:inherit;line-height:0}
+.mk svg{height:100%;width:auto;display:block}
+.brands{display:flex;align-items:center;gap:24px;height:100%}
+.brands .b{position:relative;height:40px;display:flex;align-items:center}
+.brands .b::after{content:"";position:absolute;left:0;right:0;bottom:0;height:1px;background:currentColor;opacity:0;transition:opacity var(--dur)}
+.brands .b.on::after{opacity:1}
+.logo{display:flex;align-items:center}
+.menu{position:absolute;left:50%;top:0;height:100%;transform:translateX(-50%);display:flex;align-items:center;gap:10px;font-size:14px;white-space:nowrap}
+.menu a{min-width:80px;text-align:center;line-height:10px;height:10px;text-underline-offset:6px;position:relative;top:2px}
+.menu a:hover{text-decoration:underline}
+.menu a.ct{min-width:0;height:auto;line-height:0;top:1.6px}
+.icons{margin-left:auto;display:flex;align-items:center;gap:20px}
+.icons svg{width:24px;height:24px;display:block}
+.bag{position:relative}
+.bag i{position:absolute;inset:8px 0 0;font-style:normal;font-size:9px;display:grid;place-items:center;font-stretch:100%;font-weight:500}
+/* V2 utility bar: small brand logos */
+.ub .tabs{display:flex;gap:24px;align-items:center;height:100%}
+.ub .tabs .b{position:relative;height:100%;display:flex;align-items:center;color:#fff}
+.ub .tabs .b::after{content:"";position:absolute;left:0;right:0;top:calc(50% + 7px);height:1px;background:#fff;opacity:0;transition:opacity var(--dur)}
+.ub .tabs .b.on::after{opacity:1}
+/* V3 utility bar: brand names as text */
+.ub .txt{display:flex;gap:36px;align-items:stretch;height:100%;font-size:12px}
+/* full-height tabs: text nudged .18em down to centre the caps; active tab gets a 2px white rule on the bar's bottom edge (Figma ref) */
+.ub .txt a{color:var(--mute);font-weight:400;transition:color var(--dur);position:relative;display:flex;align-items:center}
+.ub .txt a::after{content:"";position:absolute;left:0;right:0;bottom:0;height:2px;background:#fff;opacity:0;transition:opacity var(--dur)}
+.ub .txt a.on::after{opacity:1}
+.ub .txt a.on{color:#fff;font-weight:500}
+/* V2 mobile utility bar (Figma): "Visit [other brand logo]" left, "Get gifts by 12/24." right, 12px gutters */
+.ub.v2m{justify-content:space-between;font-family:"HNLT Roman","Helvetica Neue",Helvetica,Arial,sans-serif;font-stretch:100%;font-size:8px}
+.ub.v2m .vis{display:flex;align-items:center;gap:6px;text-transform:uppercase;letter-spacing:.12em}
+.ub.v2m .vis a{display:inline-flex;align-items:center;line-height:0}
+.ub.v2m .gift u{text-underline-offset:2px}
+
+/* Current state (coach.com, measured live): promo 34 + brand tabs 40 on #333, white row 96 + menu row 48; 1320 column */
+body[data-v="v0"]{--dark:#333;--col:1320px;--side:max(var(--gutter),calc((100% - 1320px) / 2))}
+body[data-v="v0"] .ub,body[data-v="v0"] .nav,body[data-v="v0"] .cr1{--side:max(var(--gutter),calc((100% - 1320px) / 2))}
+body[data-v="v0"] .nav{background:#fff!important;--fg:#000;color:#000;display:block;padding:0}
+.ctabs{display:flex;gap:16px;align-items:flex-end;justify-content:center;height:100%;width:100%;transform:translateX(-8px)}
+.ctab{height:32px;padding:0 16px;border-radius:6px 6px 0 0;display:flex;align-items:center;color:#fff;transition:background var(--dur),color var(--dur)}
+.ctab.on{background:#fff;color:#000}
+.cr1{height:96px;display:grid;grid-template-columns:1fr auto 1fr;align-items:center;padding:0 var(--side)}
+.cr1 .l{display:flex;gap:8px;align-items:center;font-family:"HNLT Roman","Helvetica Neue",Helvetica,Arial,sans-serif;font-stretch:100%;font-size:12px}
+.cr1 .l span{display:flex;align-items:center;gap:3px}
+.cr1 .l svg.caret{margin-left:-3px}
+.cr1 .l svg{width:24px;height:24px}
+.cr1 .l svg.flag{width:25px;height:25px}
+.cr1 .r{display:flex;justify-content:flex-end;align-items:center;gap:8px}
+.cr1 .r svg{width:24px;height:24px;display:block}
+.csearch{display:flex;align-items:center;border-bottom:1px solid currentColor;padding:0 0 4px;width:114px;font-size:14px;margin-right:4px;font-family:"EB Garamond",Garamond,"Times New Roman",serif;font-stretch:100%}
+.csearch svg{margin-left:auto;width:16px!important;height:16px!important}
+.cr2{height:48px;display:flex;justify-content:center;align-items:flex-start;gap:48px;font-size:12px;font-weight:400;letter-spacing:.0125em;text-transform:uppercase}
+.cr2 a{line-height:15px}
+.cr2 a.ct{text-transform:none;line-height:0}
+/* mobile: one #333 bar with the brand tabs and two icons */
+body[data-v="v0"] .nav.mcur{height:48px;background:#333!important;color:#fff;display:flex;align-items:flex-end;justify-content:space-between;padding:0 16px}
+.mcur .ctabs{gap:12px;justify-content:flex-start;height:40px;width:auto;transform:none}
+.mcur .ctab{height:40px;padding:0 8px;position:relative}
+/* selected tab flares into the white page below: concave 6px corners at its base */
+.mcur .ctab.on::before,.mcur .ctab.on::after{content:"";position:absolute;bottom:0;width:6px;height:6px;pointer-events:none}
+.mcur .ctab.on::before{left:-6px;background:radial-gradient(circle at 0 0,transparent 5.5px,#fff 6px)}
+.mcur .ctab.on::after{right:-6px;background:radial-gradient(circle at 100% 0,transparent 5.5px,#fff 6px)}
+.mcur .icons{align-self:center;gap:12px}
+
+/* ---------- Views ---------- */
+main{transition:opacity var(--dur) ease}
+body.fading main,body.fading .swap{opacity:0}
+.swap{transition:opacity var(--dur) ease}
+.wrap{max-width:calc(var(--col) + 2 * var(--gutter));margin-inline:auto;padding-inline:var(--gutter)}
+
+/* Home */
+.hero{position:relative;aspect-ratio:1440/810;overflow:hidden;cursor:pointer;background:#ddd}
+.hero img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.hs{position:absolute;left:var(--side);top:44%;color:#fff;max-width:480px}
+.hero[data-tone="light"] .hs,.hero[data-tone="light"] .ugc{color:#000}
+.hs h2{margin:0;font-size:24px;line-height:1.25;font-weight:500;letter-spacing:-.01em}
+.hs p{margin:6px 0 0;font-size:14px}
+.hs .ctas{display:flex;gap:16px;margin-top:10px;font-size:14px}
+.hs .ctas a{border-bottom:1px solid currentColor;padding-bottom:2px}
+.ugc{position:absolute;left:var(--side);bottom:20px;color:#fff;font-size:8px;letter-spacing:.12em;text-transform:uppercase}
+.sec{width:100%;cursor:pointer}
+
+/* PLP (from the PLP prototype) */
+.head{display:flex;align-items:baseline;gap:20px;padding-block:44px 0;flex-wrap:wrap}
+.head h1{margin:0;font-size:32px;font-weight:500;letter-spacing:-.02em;line-height:1.3}
+.head .count{font-size:10px;letter-spacing:2px;text-transform:uppercase}
+.filters{display:flex;justify-content:space-between;align-items:center;gap:12px;padding-block:20px;margin-top:20px}
+.chips{display:flex;gap:8px;flex-wrap:wrap}
+.chip{display:flex;align-items:center;gap:8px;border:1px solid var(--line);border-radius:800px;height:48px;padding:8px 16px;font-size:12px}
+.chip svg,.sort svg{width:12px;height:12px}
+.sort{display:flex;gap:6px;align-items:center;white-space:nowrap}
+.sort u{text-underline-offset:3px}
+.grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;row-gap:40px;padding-bottom:64px}
+.tile{cursor:pointer;display:flex;flex-direction:column}
+.media{position:relative;aspect-ratio:4/5;background:var(--tile);overflow:hidden}
+.media img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center top;transition:opacity .25s}
+.media img.alt{opacity:0}
+@media (hover:hover){.tile:hover .media img.alt{opacity:1}}
+.badge{position:absolute;top:8px;left:8px;background:#fff;border-radius:2px;padding:4px 8px;font-size:11px;line-height:1;z-index:2}
+.info{display:flex;flex-direction:column;gap:12px;padding:20px 16px 0}
+.name{font-size:12px;font-weight:500}
+.sw{display:flex;gap:8px}
+.sw span{width:16px;height:16px;background-size:cover;background-position:center;position:relative}
+.sw span.on::after{content:"";position:absolute;left:0;right:0;bottom:-5px;height:1px;background:#000}
+.price s{color:var(--ink-2)} .price .off{color:#1b7d19}
+
+/* PDP */
+.pdp{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:start}
+.gal{display:grid;gap:4px}
+.gal img{width:100%;aspect-ratio:1;object-fit:cover;background:var(--tile)}
+.buy{position:sticky;padding:48px clamp(24px,6vw,92px) 64px;display:grid;gap:20px;align-content:start}
+.crumbs{font-size:11px;color:var(--ink-2)}
+.buy h1{margin:0;font-size:24px;font-weight:500;letter-spacing:-.01em;line-height:1.25}
+.prow{display:flex;justify-content:space-between;align-items:baseline;gap:16px}
+.prow .p{font-size:20px;font-weight:500}
+.rev{font-size:12px;color:var(--ink-2)}
+.clr{font-size:12px}
+.sws{display:flex;gap:8px}
+.sws button{width:56px;height:56px;padding:4px;border:1px solid transparent;background:#fff}
+.sws button.on{border-color:#000}
+.sws button span{display:block;width:100%;height:100%;background-size:cover;background-position:center}
+.atb{height:48px;background:#000;color:#fff;font-size:14px;font-weight:500;width:100%}
+.atb.added{background:#1b7d19}
+.pick{border:1px solid var(--line);padding:16px;display:flex;justify-content:space-between;align-items:center;font-size:12px}
+.pick b{display:block;font-weight:500}
+.pick u{text-underline-offset:3px}
+.det h3{margin:0 0 8px;font-size:14px;font-weight:500}
+.det p{margin:0 0 16px;font-size:12px;line-height:1.6;color:var(--ink-2)}
+.det dl{margin:0;display:grid;grid-template-columns:max-content 1fr;gap:6px 16px;font-size:12px}
+.det dt{font-weight:500} .det dd{margin:0;color:var(--ink-2)}
+.dots{display:none}
+
+/* Footer */
+footer{background:#f7f7f7;padding:40px 0 24px;margin-top:0}
+.fcols{display:grid;grid-template-columns:repeat(5,minmax(0,1fr)) 1.4fr;gap:24px}
+.fcols h4{margin:0 0 12px;font-size:12px;font-weight:500}
+.fcols ul{list-style:none;margin:0;padding:0;display:grid;gap:9px;color:var(--ink-2)}
+.signup{display:flex;border-bottom:1px solid #000;height:40px;align-items:center}
+.signup input{flex:1;border:0;background:none;font:inherit;outline:none}
+.signup button{font-weight:500}
+.legal{display:flex;justify-content:space-between;gap:16px;margin-top:40px;padding-top:16px;border-top:1px solid var(--line);color:var(--ink-2);font-size:11px;flex-wrap:wrap}
+
+@media (min-width:601px) and (max-width:1100px){.menu{gap:20px;font-size:12px}.grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media (min-width:601px) and (max-width:900px){.menu{display:none}}
+
+/* Mobile home modules */
+.mm-sec{padding:0 0 32px}
+.eyebrow{margin:0;padding:28px 0 14px;font-size:8px;letter-spacing:.16em;text-transform:uppercase;text-align:center}
+.mm-h{margin:-6px 0 16px;font-size:16px;font-weight:500;text-align:center}
+.mm-grid2{display:grid;grid-template-columns:1fr 1fr;gap:4px}
+.mm-card{position:relative;display:block;cursor:pointer}
+.mm-card img{width:100%;aspect-ratio:4/5;object-fit:cover}
+.mm-card.big{margin-bottom:4px}
+.mm-card.big img{aspect-ratio:716/794}
+.mm-card span{position:absolute;left:0;right:0;bottom:12px;text-align:center;font-size:12px;text-decoration:underline;text-underline-offset:3px;color:#000}
+.mm-feat{position:relative;aspect-ratio:4/5;overflow:hidden;cursor:pointer;margin-bottom:0}
+.mm-feat img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.mm-feat .hs{left:16px;right:16px;bottom:56px;top:auto;text-align:left}
+.mm-feat .hs h2{font-size:20px}
+.mm-feat .hs .ctas{justify-content:flex-start}
+.mm-rail{display:flex;gap:4px;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;padding-inline:12px;scroll-padding-inline:12px}
+.mm-rail::-webkit-scrollbar{display:none}
+.mm-gift{position:relative;flex:0 0 78%;scroll-snap-align:start;cursor:pointer}
+.mm-gift img{width:100%;aspect-ratio:4/5;object-fit:cover}
+.mm-gift div{position:absolute;left:16px;right:16px;bottom:16px;color:#fff;font-size:12px;line-height:1.35}
+.mm-gift p{margin:0 0 8px}
+.mm-gift u{text-underline-offset:3px}
+
+/* ---------- Mobile (375 reference) ---------- */
+@media (max-width:600px){
+  :root{--gutter:12px}
+  .ub{font-size:8px}
+  .ub .r{font-size:10px;font-family:var(--font);font-stretch:125%;gap:4px}
+  .ub .r svg{width:11px;height:11px}
+  .nav{padding:0 var(--gutter)}
+  body[data-v="v1"] .nav{padding:0 16px}
+  body[data-v="v3"] .icons{gap:10px}
+  body[data-v="v3"] .ub .r{font-size:8px}
+  .menu{display:none}
+  .icons{gap:12px}
+  .brands{gap:16px}
+  .brands .b{height:36px}
+  .ub .txt{gap:16px;font-size:10px}
+  .hero{aspect-ratio:auto;height:calc(100svh - var(--hero-off,0px))}
+  .hs{left:16px;right:16px;top:auto;bottom:96px;text-align:center;max-width:none}
+  .hs h2{font-size:22px}
+  .hs .ctas{justify-content:center}
+  .head{padding-block:20px 0;gap:12px}
+  .head h1{font-size:20px}
+  .filters{margin-top:8px;padding-block:12px}
+  .chips{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin-right:-12px}
+  .chip{height:36px;font-size:11px;white-space:nowrap}
+  .sort{display:none}
+  .grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:4px;row-gap:28px;padding-bottom:96px}
+  .info{padding:12px 8px 0;gap:8px}
+  .badge{font-size:9px}
+  .pdp{grid-template-columns:1fr}
+  .gal{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;gap:0;scrollbar-width:none}
+  .gal::-webkit-scrollbar{display:none}
+  .gal img{flex:0 0 100%;scroll-snap-align:start}
+  .dots{display:flex;justify-content:center;gap:6px;padding:10px 0 0}
+  .dots i{width:6px;height:6px;border-radius:50%;background:#ccc}
+  .dots i.on{background:#000}
+  .buy{position:static;padding:20px 12px 120px;gap:16px}
+  .buy h1{font-size:18px}
+  .prow .p{font-size:16px}
+  .sws button{width:48px;height:48px}
+  .fcols{grid-template-columns:1fr 1fr}
+  footer{padding-bottom:120px}
+}
+
+/* Variant switcher (hidden inside the deck by embed.js) */
+.vs{position:fixed;right:16px;bottom:16px;z-index:80;font-size:12px}
+.vs-dot{width:34px;height:34px;border-radius:50%;background:#111;color:#fff;font-size:11px;font-weight:600;opacity:.25;transition:opacity .2s}
+.vs:hover .vs-dot,.vs.open .vs-dot{opacity:1}
+.vs-panel{position:absolute;right:0;bottom:44px;background:#111;color:#fff;border-radius:12px;padding:10px;display:none;min-width:260px}
+.vs.open .vs-panel{display:grid;gap:2px}
+.vs-panel button{display:flex;gap:10px;align-items:center;text-align:left;padding:7px 8px;border-radius:8px}
+.vs-panel button[aria-pressed="true"],.vs-panel button:hover{background:#2a2a2a}
+.vs-panel kbd{font:inherit;opacity:.5;min-width:12px}
+</style>
+</head>
+<body data-v="v1" data-s="gradient" data-store="coach" data-page="home">
+
+<header class="hdr" id="hdr"></header>
+<div class="navlayer" id="navl"></div>
+<main id="view"></main>
+
+<div class="vs" id="vs">
+  <div class="vs-panel" id="vsPanel"></div>
+  <button class="vs-dot" id="vsDot" aria-label="Switch header option" aria-expanded="false">V1</button>
+</div>
+
+<script>
+const M=window.MARKS||{};
+const mark=(k,h,label)=>`<span class="mk" style="height:${h}px" aria-label="${label}">${M[k]||label}</span>`;
+// Header icons: V1–V3 use the set from before the Figma export; Current uses coach.com's own glyphs
+const IC={
+  search:"<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.1\"><circle cx=\"11\" cy=\"11\" r=\"6.5\"/><path d=\"m16 16 4 4\" stroke-linecap=\"round\"/></svg>",
+  user:"<svg viewBox=\"0 0 25 24\" fill=\"currentColor\"><path fill-rule=\"evenodd\" d=\"M12.75 11.792a3.542 3.542 0 100-7.084 3.542 3.542 0 000 7.084zm0 .708a4.25 4.25 0 110-8.5 4.25 4.25 0 010 8.5z\"/><path fill-rule=\"evenodd\" d=\"M12.75 12.727c-2.587 0-4.266 1.2-5.184 3.17a7.92 7.92 0 00-.632 2.129c-.04.253-.065.489-.079.7a4.47 4.47 0 00-.011.274v.273h11.812V19c0-.052-.003-.145-.011-.274a8.108 8.108 0 00-.079-.7 7.918 7.918 0 00-.632-2.13c-.919-1.969-2.597-3.169-5.184-3.169zm0-.727c2.843 0 4.88 1.297 5.966 3.626.332.711.56 1.487.686 2.303.04.262.07.516.085.756.009.127.013.238.013.315v1H6v-1c0-.077.004-.188.013-.315.016-.24.044-.494.085-.756a8.551 8.551 0 01.685-2.303C7.87 13.297 9.906 12 12.75 12z\"/></svg>",
+  heart:"<svg viewBox=\"0 0 24 24\" fill=\"currentColor\"><path fill-rule=\"evenodd\" d=\"M7.697 4c1.86 0 3.165.654 3.96 1.77.133.186.248.381.345.579C12.652 5.094 14.012 4 15.93 4c2.812 0 3.985 1.365 4.495 3.66.331 1.488-.452 3.979-2.09 6.11-.459.598-1.105 1.314-1.907 2.125a51.08 51.08 0 01-.77.764 79.072 79.072 0 01-3.38 3.089l-.293.252-.28-.268a136.046 136.046 0 01-.87-.837c-.651-.63-1.303-1.266-1.911-1.868l-.153-.152c-1.209-1.2-2.066-2.087-2.45-2.554-.098-.12-.497-.594-.48-.574a19.93 19.93 0 01-.542-.671C4.129 11.552 3.5 10.072 3.5 8.238 3.5 5.831 4.84 4 7.697 4zm1.83 12.395a235.352 235.352 0 002.488 2.425 84.665 84.665 0 003.045-2.798c.265-.257.518-.508.758-.751.778-.788 1.403-1.479 1.836-2.043 1.49-1.94 2.194-4.177 1.928-5.374-.432-1.938-1.321-2.973-3.652-2.973-1.269 0-2.183.516-2.808 1.4-.429.606-.69 1.391-.69 1.735h-.864c0-.438-.196-1.147-.61-1.73-.63-.883-1.673-1.405-3.26-1.405-2.315 0-3.333 1.39-3.333 3.357 0 1.61.554 2.913 1.615 4.295.154.201.314.398.52.643-.021-.024.382.455.484.58.358.435 1.205 1.312 2.39 2.488l.153.151z\"/></svg>",
+  bag:"<svg viewBox=\"0 0 25 24\" fill=\"currentColor\"><path fill-rule=\"evenodd\" d=\"M19.733 5.25c.412 0 .767.334.794.75l.973 15.25H4L4.973 6a.811.811 0 01.794-.75h13.966zm0 .75H5.768c-.01 0-.026.013-.036.027l-.01.021L4.8 20.5h15.9l-.922-14.452c0-.014-.013-.03-.026-.04L19.734 6zM14.4 5.25c0-1.406-.55-1.875-1.65-1.875-1.1 0-1.65.469-1.65 1.875h3.3zm.825 0h-4.951c0-1.692.8-2.5 2.476-2.5 1.675 0 2.475.808 2.475 2.5z\"/></svg>",
+  menu:"<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.1\" stroke-linecap=\"round\"><path d=\"M4 7h16M4 12h16M4 17h16\"/></svg>",
+  pin:"<svg viewBox=\"0 0 25 24\" fill=\"currentColor\"><path fill-rule=\"evenodd\" d=\"M12.585 18.622l.22-.278a52.913 52.913 0 002.344-3.227c.368-.55.7-1.072.992-1.564 1.055-1.774 1.559-3.056 1.559-3.873 0-2.662-2.307-4.88-5.2-4.88-2.893 0-5.2 2.218-5.2 4.88 0 .817.504 2.099 1.56 3.873.292.492.623 1.014.99 1.564a52.89 52.89 0 002.565 3.505l.085.105.085-.105zm.85.216l-.228.287L12.5 20s-1.32-1.657-1.525-1.929a53.707 53.707 0 01-1.79-2.509 36.124 36.124 0 01-1.013-1.6C7.066 12.102 6.5 10.694 6.5 9.68 6.5 6.613 9.126 4 12.5 4s6 2.613 6 5.68c0 1.014-.566 2.423-1.672 4.282-.3.507-.64 1.04-1.013 1.6a53.645 53.645 0 01-2.38 3.276z\"/><path fill-rule=\"evenodd\" d=\"M12.5 12.143a2.143 2.143 0 100-4.286 2.143 2.143 0 000 4.286zm0 .857a3 3 0 110-6 3 3 0 010 6z\"/></svg>",
+  pinM:"<svg viewBox=\"0 0 24 24\" fill=\"currentColor\"><path fill-rule=\"evenodd\" d=\"M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5a2.5 2.5 0 1 1 0-5 2.5 2.5 0 0 1 0 5z\"/></svg>",
+  searchCur:"<svg viewBox=\"0 0 16 16\" fill=\"none\"><path d=\"M7.333 12.667A5.333 5.333 0 107.333 2a5.333 5.333 0 000 10.667zM14 14l-2.9-2.9\" stroke=\"currentColor\" stroke-width=\"1.4\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></svg>",
+  bagCurM:"<svg viewBox=\"0 0 24 24\" fill=\"none\"><path d=\"M5.67 22.29c-.47 0-.86-.17-1.19-.49A1.6 1.6 0 0 1 4 20.62V7.96c0-.47.16-.87.48-1.19.33-.32.72-.48 1.19-.48h2.42v-.66c0-1.1.38-2.02 1.14-2.78A3.77 3.77 0 0 1 12 1.71c1.09 0 2.02.38 2.78 1.14.75.76 1.13 1.68 1.13 2.78v.66h2.42c.47 0 .86.16 1.19.48.32.32.48.72.48 1.19v12.66c0 .46-.16.86-.48 1.18-.33.33-.72.49-1.19.49H5.67Zm0-.97h12.66c.18 0 .34-.07.48-.22.15-.15.22-.31.22-.48V7.96a.67.67 0 0 0-.22-.49.66.66 0 0 0-.48-.22h-2.42v2.95a.48.48 0 0 1-.49.48.48.48 0 0 1-.48-.48V7.25H9.05v2.95a.48.48 0 0 1-.48.48.48.48 0 0 1-.48-.48V7.25H5.67a.66.66 0 0 0-.48.22.67.67 0 0 0-.22.49v12.66c0 .17.07.33.22.48.14.15.3.22.48.22Zm3.38-15.03h5.9v-.66c0-.83-.29-1.53-.86-2.1A2.84 2.84 0 0 0 12 2.68c-.83 0-1.53.29-2.1.85a2.84 2.84 0 0 0-.85 2.1v.66Z\" fill=\"currentColor\" stroke=\"currentColor\" stroke-width=\".5\"/></svg>",
+  menuCurM:"<svg viewBox=\"0 0 24 24\" fill=\"none\"><path d=\"M10.99 22.08c.23.13.52.05.65-.18l2.87-4.73c.7.31 1.44.48 2.24.5.8.03 1.55-.07 2.27-.3a6.15 6.15 0 0 0 3.84-3.2 6.17 6.17 0 0 0 .41-4.97 6.15 6.15 0 0 0-3.2-3.83 6.16 6.16 0 0 0-4.97-.41 6.15 6.15 0 0 0-3.83 3.2 6.16 6.16 0 0 0-.42 4.97c.24.75.6 1.44 1.1 2.07.5.63 1.06 1.13 1.69 1.51l-2.85 4.67c-.15.24-.06.56.2.7Zm7.74-5.63a5.27 5.27 0 0 1-4.23-.33 5.24 5.24 0 0 1-2.73-3.27 5.24 5.24 0 0 1 .34-4.24 5.25 5.25 0 0 1 3.26-2.72 5.27 5.27 0 0 1 4.24.33 5.23 5.23 0 0 1 2.73 3.27 5.24 5.24 0 0 1-.34 4.24 5.24 5.24 0 0 1-3.27 2.72Z\" fill=\"currentColor\" stroke=\"currentColor\" stroke-width=\".54\"/><path d=\"M.75 7.26h7.5a.75.75 0 0 1 0 1.5H.75a.75.75 0 0 1 0-1.5Zm0 5.37h6.5a.75.75 0 0 1 0 1.5H.75a.75.75 0 0 1 0-1.5Zm0 5.37h7.5a.75.75 0 0 1 0 1.5H.75a.75.75 0 0 1 0-1.5Z\" fill=\"currentColor\"/></svg>",
+  chev:'<svg viewBox="0 0 24 24" fill="currentColor"><path fill-rule="evenodd" d="M3.336 7.322A1.124 1.124 0 003.33 8.92l7.773 7.773a.75.75 0 001.06 0l7.774-7.773a1.124 1.124 0 10-1.59-1.59l-6.713 6.714L4.918 7.33a1.124 1.124 0 00-1.583-.007z"/></svg>'
+};
+const VARIANTS=[];
+const OPTS={v0:"Current · coach.com",v1:"V1 · Logos side by side in nav",v2:"V2 · Switch in utility bar (logos)",v3:"V3 · Switch in utility bar (text)"};
+const STY={gradient:"White · gradient behind",transparent:"Black · no background",white:"Solid · white bar"};
+["v0","v1","v2","v3"].forEach(v=>["gradient","transparent","white"].forEach(s=>VARIANTS.push({id:`${v}-${s}`,v,s})));
+
+const state={v:"v1",s:"gradient",brand:"coach",page:"home",pid:0,hero:"mid"};
+// Hero test images: "mid" = each brand's current campaign, "dark" / "light" = same image for both brands
+const HERO_ALT={dark:"img/home/hero-dark.jpg",light:"img/home/hero-light.jpg"};
+const mq=matchMedia('(max-width:600px)');
+const isM=()=>mq.matches;
+const CUR_FLAG='<svg class="flag" viewBox="0 0 25 25"><rect x="2.01" y="6.27" width="20" height="12" fill="#BD3D44"/><g fill="#fff"><rect x="2.01" y="7.19" width="20" height=".92"/><rect x="2.01" y="9.03" width="20" height=".92"/><rect x="2.01" y="10.88" width="20" height=".92"/><rect x="2.01" y="12.73" width="20" height=".92"/><rect x="2.01" y="14.57" width="20" height=".92"/><rect x="2.01" y="16.42" width="20" height=".92"/></g><rect x="2.01" y="6.27" width="8.6" height="6.46" fill="#192F5D"/></svg>', CUR_CARET='<svg class="caret" viewBox="0 0 24 25" fill="none"><path fill-rule="evenodd" clip-rule="evenodd" d="m12 15 5-5H7l5 5Z" fill="currentColor"/></svg>';
+const PROMO_D='Get gifts delivered by 12/24. <u>Learn More</u>', PROMO_M='Get gifts by 12/24. <u>Learn more</u>';
+
+/* ---------- Header markup per option ---------- */
+function header(){
+  const {v,brand}=state, o=brand==='outlet', m=isM();
+  const sw=(to,inner,cls)=>`<a class="${cls||''}" data-brand-to="${to}" role="button" aria-label="Go to ${to==='outlet'?'Coach Outlet':'Coach'}">${inner}</a>`;
+  const icons=list=>`<div class="icons">${list.map(k=>k==='bag'?`<a class="bag" aria-label="Bag">${IC.bag}<i>${m?'':'6'}</i></a>`:`<a aria-label="${k}">${IC[k]}</a>`).join('')}</div>`;
+  const ctabs=(hc,ho)=>`<div class="ctabs">${sw('coach',mark('COACH',hc,'Coach'),'ctab'+(o?'':' on'))}${sw('outlet',mark('OUTLET',ho,'Coach Outlet'),'ctab'+(o?' on':''))}</div>`;
+  if(v==='v0'&&!m) return {ub:74,nav:144,html:`
+      <div class="ub" style="height:34px;justify-content:center"><span class="promo" style="letter-spacing:1px">${PROMO_D}</span></div>
+      <div class="ub" style="height:40px">${ctabs(8.44,8)}</div>
+      <div class="nav"><div class="cr1"><div class="l"><span>${CUR_FLAG}US${CUR_CARET}</span><span>${IC.pin}Stores</span></div>${brandLogo(13)}<div class="r"><span class="csearch">Search${IC.searchCur}</span><a aria-label="Wishlist">${IC.heart}</a><a aria-label="Account">${IC.user}</a><a class="bag" aria-label="Bag">${IC.bag}</a></div></div>
+      <nav class="cr2">${MENU[brand].map(k=>k==='Coachtopia'?`<a class="ct" data-go="plp">${mark('COACHTOPIA',15,'Coachtopia')}</a>`:`<a data-go="plp">${k}</a>`).join('')}</nav></div>`};
+  if(v==='v0') return {ub:32,nav:48,html:`
+      <div class="ub" style="height:32px;justify-content:center"><span class="promo" style="letter-spacing:1px">Get gifts quick with in-store pickup. <u>Learn More</u></span></div>
+      <div class="nav mcur">${ctabs(8.44,8)}<div class="icons"><a class="bag" aria-label="Bag">${IC.bagCurM}</a><a aria-label="Menu and search">${IC.menuCurM}</a></div></div>`};
+  if(!m){
+    if(v==='v1') return {ub:32,nav:60,html:`
+      <div class="ub"><span class="promo">${PROMO_D}</span></div>
+      <div class="nav"><div class="brands">${sw('coach',mark('COACH',H_.v1d,'Coach'),'b'+(o?'':' on'))}${sw('outlet',mark('OUTLET',12.39,'Coach Outlet'),'b'+(o?' on':''))}</div>
+        ${menu()}${icons(['search','user','bag'])}</div>`};
+    if(v==='v2') return {ub:32,nav:60,html:`
+      <div class="ub"><div class="tabs">${sw('coach',mark('COACH',H_.v2tab,'Coach'),'b'+(o?'':' on'))}${sw('outlet',mark('OUTLET',7.02,'Coach Outlet'),'b'+(o?' on':''))}</div><span class="promo">${PROMO_D}</span><span class="r">${IC.pin}<span class="t">Stores</span></span></div>
+      <div class="nav">${brandLogo(H_.v2d)}${menu()}${icons(['search','user','bag'])}</div>`};
+    return {ub:32,nav:60,html:`
+      <div class="ub" style="font-size:12px"><div class="txt">${sw('coach','<span class="t">Coach</span>',o?'':'on')}${sw('outlet','<span class="t">Coach Outlet</span>',o?'on':'')}</div><span class="r" style="font-family:var(--font);font-stretch:125%"><span class="t">${PROMO_D}</span></span></div>
+      <div class="nav">${brandLogo(H_.v3d)}${menu()}${icons(['search','user','bag'])}</div>`};
+  }
+  if(v==='v1') return {ub:0,nav:36,html:`
+      <div class="nav"><div class="brands">${sw('coach',mark('COACH',H_.v1m,'Coach'),'b'+(o?'':' on'))}${sw('outlet',`<span style="display:inline-flex;margin-left:-3px">${mark('OUTLET',7.77,'Coach Outlet')}</span>`,'b'+(o?' on':''))}</div>${icons(['bag','menu'])}</div>`};
+  if(v==='v2') return {ub:32,nav:48,html:`
+      <div class="ub v2m" style="height:32px"><span class="vis">Visit ${o?sw('coach',mark('COACH',H_.v2tab,'Coach')):sw('outlet',mark('OUTLET',7.02,'Coach Outlet'))}</span><span class="gift"><u>Get gifts by 12/24.</u></span></div>
+      <div class="nav">${brandLogo(H_.v2m)}${icons(['search','bag','menu'])}</div>`};
+  return {ub:31,nav:48,html:`
+      <div class="ub" style="height:31px"><div class="txt">${sw('coach','<span class="t">Coach</span>',o?'':'on')}${sw('outlet','<span class="t">Coach Outlet</span>',o?'on':'')}</div><span class="r" style="font-family:var(--font);font-stretch:125%"><span class="t">Get gifts delivered by 12/24.</span></span></div>
+      <div class="nav">${brandLogo(H_.v3m)}${icons(['search','bag','menu'])}</div>`};
+}
+/* Outlet lockup (124×8 mark): its COACH part is drawn at the same size as the standalone COACH mark (114×13)
+   when both share the cap height, so the wordmark never jumps between brands. */
+// COACH mark: 114×13 (ratio 8.77). In the OUTLET lockup (124×8) the COACH part is 68×8 (ratio 8.5),
+// so the lockup is drawn 3.2% taller to give its COACH exactly the standalone mark's width.
+// Measured: at equal scale the lockup's COACH ran 3.6% wide, so this factor makes both COACH words the same width.
+const OUT_K=0.9957;
+function logoOutlet(coachH){ return mark('OUTLET',+(coachH*OUT_K).toFixed(2),'Coach Outlet'); }
+// Heights from the Figma widths: COACH h = width × 13/114
+const H_={v1d:12.45,v2d:15.5,v3d:15.5,v1m:7.81,v2m:13.34,v3m:13.34,v2tab:7.05};
+// Main menu follows the live sites: coach.com ends with Coachtopia, Coach Outlet (coach.com/shop/outlet) ends with Sale.
+const MENU={coach:["Women","Men","Bags","New","Gifts","Coachtopia"],outlet:["Women","Men","Bags","New","Gifts","Sale"]};
+function menu(){ return `<nav class="menu swap">${MENU[state.brand].map(k=>k==='Coachtopia'?`<a class="ct" data-go="plp">${mark('COACHTOPIA',15,'Coachtopia')}</a>`:`<a data-go="plp">${k}</a>`).join('')}</nav>`; }
+function brandLogo(h){ return `<a class="logo" data-go="home">${state.brand==='outlet'?logoOutlet(h):mark('COACH',h,'Coach')}</a>`; }
+
+/* ---------- Data (live PLP: Women / View All) ---------- */
+const P=[
+ ["Chelsea Shoulder Bag 30","$325",null,1,"cds58_b4mpl",["cds58_b4mpl","cds58_b4bk"]],
+ ["Brooklyn Shoulder Bag 28","$295",null,1,"cu068_b4mpl",["cu068_b4mpl","cu068_b4bk","cu068_b4sca"]],
+ ["Tabby Shoulder Bag 20 With Pillow Quilting","$395",null,1,"cp149_b4bk",["cp149_b4bk","cp149_v5blk","cp149_b4ha","cp149_b4mpl"]],
+ ["Cherry Bag Charm","$95",null,0,"77840_b4p1y",["77840_b4p1y","77840_lhp1y","77840_lhslv"]],
+ ["Tabby Shoulder Bag 26","$475",null,1,"ccx04_b4mpl",["ccx04_b4mpl","ccx04_b4bk","ccx04_b4bic","ccx04_b4ha","ccx04_b4nd7"]],
+ ["Margot Sandal In Signature Sateen Jacquard","$175",null,0,"cew64_blk",["cew64_blk","cew64_z6t","cew64_zcp","cew64_zh5"]],
+ ["Brooklyn Shoulder Bag 34","$395",null,1,"ccu00_b4mpl",["ccu00_b4mpl","ccu00_b4bk","ccu00_b4sca"]],
+ ["Essential Slim Card Case","$95",null,0,"cr990_b4mpl",["cr990_b4mpl","cr990_b4bk","cr990_b4ha"]],
+ ["Chelsea Shoulder Bag 26","$250",null,1,"cfr23_b4mpl",["cfr23_b4mpl","cfr23_b4bk"]],
+ ["Brooklyn Shoulder Bag 26","$195",null,0,"cft34_b4bk",["cft34_b4bk","cft34_b4mpl"]],
+ ["Margot Sandal","$175",null,0,"ccm12_ays",["ccm12_ays","ccm12_cho"]],
+ ["Drifter Shoulder Bag 31","$450",null,0,"cfm44_b4z5d",["cfm44_b4z5d"]],
+ ["Brooklyn Shoulder Bag 39","$495",null,1,"cu044_b4bk",["cu044_b4bk","cu044_b4mpl"]],
+ ["High Line Sneaker In Signature Canvas","$135",null,0,"ccn67_xh9",["ccn67_xh9"]],
+ ["Plaza Bag 18","$95",null,0,"ccd09_b4bk",["ccd09_b4bk"]],
+ ["Udele Sport Slide In Signature Canvas","$95",null,0,"ccm21_tn2",["ccm21_tn2"]],
+ ["Archival Buckle Clog","$155",null,0,"cco05_blk",["cco05_oat"]],
+ ["Tabby Shoulder Bag 20","$375",null,0,"cy201_b4bk",["cy201_lhblk"]],
+ ["Tabby Shoulder Bag 26 With Pillow Quilting","$575",null,0,"cp150_b4bk",["cp150_b4bk"]],
+ ["Jet Shoulder Bag","$221.25","$295",0,"cam16_b4mpl",["cam16_b4bk"]],
+ ["Bowling Small Shoulder Bag","$125",null,0,"cfb01_rce",["cfb01_bkwt"]],
+ ["Plaza Bag","$135",null,0,"ccc41_b4bk",["ccc41_b4bk"]],
+ ["Brooklyn Shoulder Bag 28","$295",null,0,"cw637_b4wbr",["cw637_b4wbr"]],
+ ["Drifter Shoulder Bag 31","$450",null,0,"cfm45_b4bk",["cfm45_b4bk"]]
+];
+/* Chelsea Shoulder Bag 30 — copy and specs from coach.com (CDS58) */
+const CHELSEA={gallery:["pdp_cds58_a88","pdp_cds58_a0","pdp_cds58_a3","pdp_cds58_a5"],color:"Natural grain leather / Brass / Maple",rating:"4.8",reviews:397,
+  notes:"Effortlessly cool with a laid-back sophistication, our Chelsea is a minimalist style designed with a New York attitude. Crafted of natural grain leather with beautiful texture and soft feel, the 30 features an open interior with space for daily essentials and more, plus a zip pocket for easy organization. It’s finished with a comfortable shoulder strap and a secure pushlock closure.",
+  specs:[["Style","CDS58"],["Measurements",'L 11.75" × H 7" × W 4.75"'],["Materials","Natural grain leather, suede lining"],["Strap",'Shoulder strap with 11.5" drop'],["Features","Inside zip pocket, pushlock closure"]]};
+// Mobile home modules (content from the Figma landings; images exported per card without their text)
+const GIFTS=[["Short on time? Buy online and pick up in store.","Find a Store"],["Add a personal touch with free monogramming.","Shop Bags"],["Can’t-miss gifts and ways to make them extra special.","Explore Our Gift Guide"],["Give the gift of choice.","Shop Gift Cards"]];
+const MHOME={
+  coach:{grid:{eyebrow:"Guaranteed Hits",cards:[["c-cat1","Women’s"],["c-cat2","Shoulder Bags"],["c-cat3","Shoes"],["c-cat4","Wallets & Wristlets"]]},
+         feat:{img:"c-m3",h:"Festive plus-ones for all your plans.",sub:"",cta:"Shop What’s Trending",ugc:"@isabellacarrr"}},
+  outlet:{grid:{eyebrow:"The Holiday Countdown",big:["o-big","New Arrivals"],cards:[["o-s1","Under $250"],["o-s2","Under $200"],["o-s3","Under $150"],["o-s4","Stocking Stuffers"]]},
+         feat:{img:"o-m3",h:"Ready to celebrate.",sub:"Embellished bags for every occasion.",cta:"Shop What’s Trending",ugc:"@sydneyserena"}}
+};
+const HOME={
+  coach:{hero:"img/home/coach-hero.jpg",h:"Timeless gifts—just in time.",sub:"",ctas:["Shop Gifts","Shop Bags"],ugc:"@minahasan",secs:["coach-s1","coach-s2","coach-s3"]},
+  outlet:{hero:"img/home/outlet-hero.jpg",h:"Wrap things up.",sub:"Wishlist hits—right on time.",ctas:["Shop Bestsellers","Shop Gifts"],ugc:"",secs:["outlet-s1","outlet-s2","outlet-s3"]}
+};
+const FILTERS=["Category","Color","Price","Size","Material","Occasion","Collection"];
+const esc=t=>String(t).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+
+const FOOT=`<footer><div class="wrap"><div class="fcols">
+  <div><h4>Customer Care</h4><ul><li>Contact Us</li><li>Track Order</li><li>Shipping</li><li>Returns</li><li>FAQs</li></ul></div>
+  <div><h4>Services</h4><ul><li>Circular Services</li><li>Leather Care</li><li>Repairs</li><li>Gift Services</li></ul></div>
+  <div><h4>Sustainability</h4><ul><li>Crafted to Last</li><li>Materials</li></ul></div>
+  <div><h4>Community</h4><ul><li>About Us</li><li>Our Impacts</li></ul></div>
+  <div><h4>About us</h4><ul><li>Our Story</li><li>Careers</li></ul></div>
+  <div><form class="signup" onsubmit="event.preventDefault()"><input placeholder="Enter email" aria-label="Email"><button>SIGN UP</button></form></div>
+  </div><div class="legal"><span>Terms of Use · Privacy Policy · Accessibility</span><span>UXR prototype · header explorations</span></div></div></footer>`;
+
+/* ---------- Views ---------- */
+function vHome(){
+  const H=HOME[state.brand];
+  // Hero picker only drives Coach; Outlet keeps its own campaign image so the two stores always look different
+  const alt=state.brand==='coach'?HERO_ALT[state.hero]:null, tone=state.brand==='coach'?state.hero:'mid';
+  return `<section class="hero" data-go="plp" data-tone="${tone}"><img src="${alt||H.hero}" alt=""><div class="hs"><h2>${H.h}</h2>${H.sub?`<p>${H.sub}</p>`:''}<div class="ctas">${H.ctas.map(c=>`<a>${c}</a>`).join('')}</div></div>${H.ugc?`<span class="ugc">${H.ugc}</span>`:''}</section>
+    ${isM()?mHome():H.secs.map(s=>`<img class="sec" data-go="plp" src="img/home/${s}.jpg" alt="" loading="lazy">`).join('')}${FOOT}`;
+}
+function mHome(){
+  const M=MHOME[state.brand], card=([img,l],cls)=>`<a class="mm-card ${cls||''}" data-go="plp"><img src="img/home/m/${img}.jpg" alt="" loading="lazy"><span>${l}</span></a>`;
+  return `<section class="mm-sec"><p class="eyebrow">${M.grid.eyebrow}</p>${M.grid.big?card(M.grid.big,'big'):''}<div class="mm-grid2">${M.grid.cards.map(c=>card(c)).join('')}</div></section>
+  <section class="mm-feat" data-go="plp"><img src="img/home/m/${M.feat.img}.jpg" alt="" loading="lazy"><div class="hs"><h2>${M.feat.h}</h2>${M.feat.sub?`<p>${M.feat.sub}</p>`:''}<div class="ctas"><a>${M.feat.cta}</a></div></div><span class="ugc">${M.feat.ugc}</span></section>
+  <section class="mm-sec"><p class="eyebrow">Gift Services</p><h3 class="mm-h">We’ve got you covered.</h3><div class="mm-rail">${GIFTS.map((g,i)=>`<a class="mm-gift" data-go="plp"><img src="img/home/m/g${i+1}.jpg" alt="" loading="lazy"><div><p>${g[0]}</p><u>${g[1]}</u></div></a>`).join('')}</div></section>`;
+}
+function vPLP(){
+  return `<div class="wrap head"><h1>Styles for Women</h1><span class="count">803 Items</span></div>
+  <div class="wrap filters"><div class="chips">${FILTERS.map(f=>`<span class="chip">${f}${IC.chev}</span>`).join('')}</div><div class="sort">Sort by <u>Featured</u>${IC.chev}</div></div>
+  <div class="wrap"><section class="grid">${P.map((p,i)=>{const [name,price,was,best,code,sw]=p;
+    const off=was?` <s>${was}</s> <span class="off">(${Math.round((1-parseFloat(price.slice(1))/parseFloat(was.slice(1)))*100)}% Off)</span>`:'';
+    return `<article class="tile" data-pid="${i}"><div class="media"><img src="img/p_${code}.jpg" alt="${esc(name)}" loading="${i<8?'eager':'lazy'}"><img class="alt" src="img/h_${code}.jpg" alt="" loading="lazy">${best?'<span class="badge">Bestseller</span>':''}</div>
+      <div class="info"><div class="name">${esc(name)}</div><div class="sw">${sw.map((s,k)=>`<span class="${k?'':'on'}" style="background-image:url(img/s_${s}.jpg)"></span>`).join('')}</div><div class="price">${price}${off}</div></div></article>`;}).join('')}</section></div>${FOOT}`;
+}
+function vPDP(){
+  const [name,price,was,best,code,sw]=P[state.pid], ch=state.pid===0;
+  const imgs=ch?CHELSEA.gallery.map(g=>`img/${g}.jpg`):[`img/p_${code}.jpg`,`img/h_${code}.jpg`];
+  return `<div class="pdp"><div><div class="gal" id="gal">${imgs.map((s,i)=>`<img src="${s}" alt="${i?'':esc(name)}">`).join('')}</div><div class="dots" id="dots">${imgs.map((_,i)=>`<i class="${i?'':'on'}"></i>`).join('')}</div></div>
+    <div class="buy" style="top:${hdrH}px"><div class="crumbs">Women / Bags / Shoulder Bags</div>
+      <div class="prow"><h1>${esc(name)}</h1><span class="p">${price}</span></div>
+      ${ch?`<div class="rev">★ ${CHELSEA.rating} · ${CHELSEA.reviews} reviews</div>`:''}
+      ${ch?`<div class="clr">${CHELSEA.color}</div>`:''}
+      <div class="sws">${sw.map((s,k)=>`<button type="button" class="${k?'':'on'}" aria-label="Color ${k+1}"><span style="background-image:url(img/s_${s}.jpg)"></span></button>`).join('')}</div>
+      <button type="button" class="atb" id="atb">Add to Bag</button>
+      <div class="pick"><span><b>Pick up in-store</b>Berkeley Commons</span><u>Pickup</u></div>
+      ${ch?`<div class="det"><h3>Editor’s Notes</h3><p>${CHELSEA.notes}</p><h3>Product Details</h3><dl>${CHELSEA.specs.map(([k,v])=>`<dt>${k}</dt><dd>${esc(v)}</dd>`).join('')}</dl></div>`:''}
+    </div></div>${FOOT}`;
+}
+
+/* ---------- Layout + routing ---------- */
+let hdrH=0;
+function layout(){
+  const h=header(); const hdr=document.getElementById('hdr');
+  hdr.innerHTML=h.html; hdrH=h.ub+h.nav;
+  // Bars take the same heights the content offset uses (V2 utility 40, V3 48/80, mobile navs 36/48)
+  const R=document.documentElement.style; R.setProperty('--ub',h.ub+'px'); R.setProperty('--nav',h.nav+'px');
+  const navl=document.getElementById('navl'), nav=hdr.querySelector('.nav'); navl.innerHTML=''; navl.appendChild(nav); navl.style.top=h.ub+'px';
+  // Home: nav floats over the hero (gradient / transparent) — content starts under the dark utility bars.
+  // Solid white, PLP and PDP: content starts below the whole header.
+  const over=state.page==='home'&&state.s!=='white'&&state.v!=='v0';
+  document.getElementById('view').style.paddingTop=(over?h.ub:hdrH)+'px';
+  document.documentElement.style.setProperty('--hero-off',(over?h.ub:hdrH)+'px');
+  const b=document.querySelector('.buy'); if(b) b.style.top=(hdrH+0)+'px';
+}
+function render(){
+  document.body.dataset.v=state.v; document.body.dataset.s=state.s; document.body.dataset.store=state.brand; document.body.dataset.page=state.page;
+  const view=document.getElementById('view');
+  view.innerHTML=state.page==='plp'?vPLP():state.page==='pdp'?vPDP():vHome();
+  layout(); bindGallery();
+}
+function go(page,opts={}){
+  const fade=opts.fade;
+  const apply=()=>{ Object.assign(state,{page},opts.set||{}); render(); window.scrollTo(0,0); };
+  if(!fade){ apply(); return; }
+  document.body.classList.add('fading');
+  setTimeout(()=>{ apply(); requestAnimationFrame(()=>document.body.classList.remove('fading')); },250);
+}
+function bindGallery(){
+  const g=document.getElementById('gal'), d=document.getElementById('dots'); if(!g||!d) return;
+  g.addEventListener('scroll',()=>{const i=Math.round(g.scrollLeft/g.clientWidth);[...d.children].forEach((x,k)=>x.classList.toggle('on',k===i));},{passive:true});
+}
+document.addEventListener('click',e=>{
+  const b=e.target.closest('[data-brand-to]');
+  if(b){ e.preventDefault(); const to=b.dataset.brandTo; if(to===state.brand&&state.page==='home') return;
+    // Switching brand lands on that brand's home, with a short dissolve (as in the Figma prototype)
+    go('home',{fade:true,set:{brand:to}}); return; }
+  const t=e.target.closest('.tile'); if(t){ go('pdp',{set:{pid:+t.dataset.pid}}); return; }
+  if(e.target.closest('#atb')){ const a=e.target.closest('#atb'); a.textContent='Added'; a.classList.add('added'); setTimeout(()=>{a.textContent='Add to Bag';a.classList.remove('added');},1400); return; }
+  const g=e.target.closest('[data-go]'); if(g){ e.preventDefault(); go(g.dataset.go); }
+});
+mq.addEventListener('change',()=>render());
+
+/* ---------- Variants ---------- */
+const vs=document.getElementById('vs'), dot=document.getElementById('vsDot');
+document.getElementById('vsPanel').innerHTML=VARIANTS.map((x,i)=>`<button type="button" data-id="${x.id}"><kbd>${i+1}</kbd><span>${OPTS[x.v].split(' · ')[0]} · ${STY[x.s]}</span></button>`).join('');
+function setVariant(id,push){
+  const x=VARIANTS.find(v=>v.id===id)||VARIANTS[0];
+  const same=x.v===state.v;
+  state.v=x.v; state.s=x.s; if(!same){ state.page='home'; state.brand='coach'; }
+  render(); if(!same) window.scrollTo(0,0);
+  dot.textContent=x.v.toUpperCase();
+  document.querySelectorAll('#vsPanel button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.id===x.id));
+  if(push&&location.hash!=='#'+x.id) history.replaceState(null,'','#'+x.id);
+}
+document.getElementById('vsPanel').addEventListener('click',e=>{const b=e.target.closest('button');if(b){setVariant(b.dataset.id,true);}});
+dot.addEventListener('click',()=>{const o=vs.classList.toggle('open');dot.setAttribute('aria-expanded',o);});
+document.addEventListener('keydown',e=>{
+  if(e.target.matches('input,textarea'))return;
+  if(/^[1-9]$/.test(e.key)) setVariant(VARIANTS[+e.key-1].id,true);
+  else if(e.key==='Escape') vs.classList.remove('open');
+});
+// Hash: #v1-gradient~hero-dark  (hero flag optional: dark | mid | light)
+function fromHash(){ const [id,...f]=location.hash.slice(1).split('~'); const h=f.find(x=>x.startsWith('hero-')); state.hero=h?h.slice(5):'mid'; setVariant(id||'v1-gradient',false); }
+window.addEventListener('hashchange',fromHash);
+fromHash();
+</script>
+</body>
+</html>

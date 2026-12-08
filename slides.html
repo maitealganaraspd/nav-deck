@@ -1,0 +1,672 @@
+<meta charset="utf-8">
+<title>Navigation Redesign</title>
+<meta name="description" content="Prototype walkthrough of the header options for switching between Coach and Coach Outlet, mobile and desktop">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..800&display=swap">
+<script src="brand.js?v=2" defer></script>
+<style>
+/* Layout: black title slides (as the project's Figma cover) on one centred axis, with a bottom rail that shares the page gutter;
+   prototype slides run edge to edge. One committed look, so no light/dark switch. */
+:root{
+  --bg:#000000;
+  --fg:#ffffff;
+  --fg-2:rgba(255,255,255,.56);
+  --rule:rgba(255,255,255,.16);
+  --stage:#e4e4e4;
+  --chrome:rgba(16,16,16,.86);
+  --display:"HNLT Ex","Archivo","Helvetica Neue",Helvetica,Arial,sans-serif;
+  --text:"HNLT Ex","Archivo","Helvetica Neue",Helvetica,Arial,sans-serif;
+  --gx:max(clamp(24px,5vw,80px),env(safe-area-inset-left,0px));
+  --gy:calc(clamp(20px,4.5vh,48px) + env(safe-area-inset-bottom,0px));
+  --col:min(880px,100%);
+  --ease:cubic-bezier(.22,.61,.36,1);
+  color-scheme:dark;
+}
+/* Coach type: Helvetica Neue LT Pro 53 Extended / 63 Medium Extended when installed, Archivo (wide) otherwise */
+@font-face{font-family:"HNLT Ex";src:local("HelveticaNeueLTPro-Ex"),local("Helvetica Neue LT Pro 53 Extended");font-weight:100 450}
+@font-face{font-family:"HNLT Ex";src:local("HelveticaNeueLTPro-MdEx"),local("Helvetica Neue LT Pro 63 Medium Extended");font-weight:451 900}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0;overflow:hidden;background:var(--bg);color:var(--fg)}
+body{font-family:var(--text);font-stretch:125%;font-size:14px;line-height:1.45;-webkit-font-smoothing:antialiased}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer}
+:focus-visible{outline:2px solid currentColor;outline-offset:3px}
+
+.deck{position:fixed;inset:0}
+.slide{position:absolute;inset:0;background:var(--bg);opacity:0;visibility:hidden;transition:opacity .45s var(--ease),visibility 0s linear .45s}
+.slide.on{opacity:1;visibility:visible;transition:opacity .45s var(--ease),visibility 0s}
+.pad{position:absolute;inset:0;display:flex;flex-direction:column;align-items:flex-start;justify-content:center;text-align:left;
+  padding-left:var(--gx);padding-right:max(clamp(24px,5vw,80px),env(safe-area-inset-right,0px));
+  padding-block:calc(var(--gy) + env(safe-area-inset-top,0px)) calc(var(--gy) + 48px)}
+
+.title{font-family:var(--display);font-weight:500;letter-spacing:-.03em;line-height:1.02;margin:0;text-wrap:balance}
+.cover .title{font-size:clamp(36px,5vw,80px)}
+.cover .t2{display:block;color:var(--fg-2)}
+.sub{margin:24px 0 0;font-size:clamp(14px,1.3vw,18px);color:var(--fg-2);max-width:44ch}
+.pre{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 28px}
+.pre.post{margin:32px 0 0}
+.kick{margin:0 0 24px;font-size:13px;letter-spacing:.02em;color:var(--fg-2)}
+.divider .title{font-size:clamp(28px,4vw,60px);max-width:22ch;letter-spacing:-.025em;line-height:1.1}
+.divider .title .plat{display:block;color:var(--fg-2)}
+.divider .qs{margin:clamp(28px,5vh,48px) 0 0;max-width:62ch}
+@media (min-width:768px){.divider .qs{max-width:none}}
+.divider .qs .lbl{margin:0 0 10px;font-size:11px;letter-spacing:.16em;text-transform:uppercase;font-weight:500;color:var(--fg-2)}
+.divider .qs ul{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.divider .qs li{font-size:clamp(15px,1.2vw,18px);line-height:1.4;color:rgba(255,255,255,.78);padding-left:18px;position:relative}
+.divider .qs li::before{content:"";position:absolute;left:1px;top:calc(.7em - 2px);width:4px;height:4px;border-radius:50%;background:currentColor;opacity:.55}
+
+.tag.cnt{background:none;color:var(--fg-2);box-shadow:inset 0 0 0 1px var(--rule)}
+.tag.cnt::before{display:none}
+
+/* Tags, as in the Figma insight cards */
+.tag{display:inline-flex;align-items:center;gap:6px;height:22px;padding:0 8px;font-size:10px;letter-spacing:.08em;text-transform:uppercase;font-weight:500;white-space:nowrap;line-height:1}
+.tag::before{content:"";width:6px;height:6px;flex:none;background:var(--dot)}
+.tag.ui{background:#2a2246;color:#fff;--dot:#8b6dff}
+.tag.ux{background:#16294a;color:#fff;--dot:#4c8dff}
+.tag.dev{background:#1c1c1c;color:#fff;box-shadow:inset 0 0 0 1px var(--rule)}
+.tag.dev::before{display:none}
+.tag.dev svg{width:12px;height:12px;flex:none}
+.tag.num{background:none;padding:0 6px 0 0;color:var(--fg-2)}
+.tag.num::before{display:none}
+
+/* Index: one column, sections stacked */
+.index .wrap{width:var(--col);display:grid;gap:clamp(22px,4vh,40px);max-height:100%;overflow:auto}
+.index h2{font-size:clamp(30px,3.6vw,52px)}
+.index h3{margin:0 0 4px;font-size:11px;letter-spacing:.16em;text-transform:uppercase;font-weight:500;color:var(--fg-2)}
+.index ol{list-style:none;margin:0;padding:0}
+.index li button{width:100%;text-align:left;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:16px;align-items:center;padding:18px 0;border-top:1px solid var(--rule);transition:opacity .2s}
+.index li:last-child button{border-bottom:1px solid var(--rule)}
+.index .wrap:has(li button:hover) li button:not(:hover){opacity:.35}
+.index .q{font-size:clamp(20px,2vw,30px);line-height:1.2;letter-spacing:-.015em}
+.index .q em{font-style:normal;color:var(--fg-2)}
+.index .n{font-size:12px;color:var(--fg-2);text-align:right;font-variant-numeric:tabular-nums}
+.index .num{font-size:clamp(20px,2vw,30px);line-height:1.2;color:var(--fg-2);font-variant-numeric:tabular-nums;text-align:right}
+.index .tag.dev{min-width:84px}
+.index .tag.ui,.index .tag.ux{min-width:90px}
+
+/* Prototype slides */
+.proto{background:var(--stage)}
+.proto.desktop iframe{position:absolute;inset:0;width:100%;height:100%;border:0;background:#fff;display:block}
+.proto.mobile .stage{position:absolute;inset:0;display:grid;place-items:center;padding:24px 0;transition:padding .55s cubic-bezier(.2,.9,.25,1.05)}
+/* The phone sits centred; it moves up only while the control bar is showing */
+.proto.mobile .stage{padding-bottom:var(--pb,24px)}
+.phone{width:calc(375px * var(--s,1));height:calc(812px * var(--s,1));border-radius:calc(46px * var(--s,1));background:#111;padding:calc(10px * var(--s,1));box-shadow:0 30px 80px -20px rgba(0,0,0,.35),0 0 0 1px rgba(0,0,0,.08)}
+.screen{width:100%;height:100%;border-radius:calc(36px * var(--s,1));overflow:hidden;position:relative;background:#fff}
+/* iOS Safari chrome (from the "Current State" mock in Figma): status bar + compact URL pill, 98pt tall */
+.ios{position:absolute;left:0;top:0;width:375px;height:98px;background:#f7f7f7;transform:scale(var(--si,1));transform-origin:0 0;z-index:1;font-family:-apple-system,"SF Pro Text","SF Pro",system-ui,sans-serif;color:#000}
+.ios .tm{position:absolute;left:16px;top:22px;width:122px;text-align:center;font-size:17px;font-weight:600;line-height:20px;letter-spacing:-.2px}
+.ios .di{position:absolute;left:126px;top:14px;width:124px;height:36px;border-radius:18px;background:#000}
+.ios .st{position:absolute;left:262px;top:26px;width:79px;height:14px}
+.ios .url{position:absolute;left:140px;top:58px;width:96px;height:28px;border-radius:24px;display:grid;place-items:center;font-size:12px;font-weight:510;letter-spacing:.12px;color:#1a1a11;background:rgba(255,255,255,.7);box-shadow:0 2px 40px rgba(0,0,0,.1),inset 0 1.5px 1px rgba(255,255,255,.6),inset 0 .5px 0 rgba(0,0,0,.1),0 0 0 .5px rgba(0,0,0,.06)}
+/* Safari tints its chrome with the page: dark while the added-to-bag overlay is up */
+.ios{transition:background .35s ease,color .35s ease}
+.ios .st{fill:currentColor}.ios .st path{fill:currentColor}
+.ios .url{transition:opacity .3s}
+.ios.dim{background:#3a3a3a;color:#fff}
+.ios.dim .url{opacity:0}
+.screen iframe{position:absolute;left:0;top:calc(98px * var(--si,1));width:375px;height:739px;border:0;transform:scale(var(--si,1));transform-origin:0 0;background:#fff}
+
+/* Bottom rail: same gutter and baseline on every title slide */
+.rail{position:fixed;left:0;right:0;bottom:var(--gy);z-index:21;display:grid;grid-template-columns:auto auto minmax(0,1fr);align-items:center;gap:20px;
+  padding-left:var(--gx);padding-right:max(clamp(24px,5vw,80px),env(safe-area-inset-right,0px));pointer-events:none;height:32px}
+.rail>*{pointer-events:auto}
+.hint{order:1;justify-self:start;font-size:12px;color:var(--fg-2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.lockup{position:fixed;z-index:21;top:calc(var(--gy) + env(safe-area-inset-top,0px));left:var(--gx);height:32px}
+.nav{order:0}
+.lockup{display:flex;align-items:center;gap:10px;color:var(--fg);font-size:12px}
+/* Internal-work notice: always visible, top right */
+.internal{position:fixed;z-index:23;top:calc(var(--gy) + env(safe-area-inset-top,0px));right:var(--gx);margin:0;height:32px;display:flex;align-items:center;gap:8px;font-size:11px;letter-spacing:.04em;color:var(--fg-2)}
+.internal::before{content:"";width:6px;height:6px;border-radius:50%;background:#f5a623}
+body.on-proto .internal{height:28px;padding:0 12px;border-radius:999px;background:var(--chrome);color:rgba(255,255,255,.75);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
+/* Desktop prototypes: sits in the dark brand-tab strip, clear of the header and the slider */
+body.on-proto.desk .internal{top:6px;right:16px}
+@media (max-width:1240px){body.on-proto.desk .internal .more{display:none}}
+@media (max-width:760px){.internal{font-size:10px}body:not(.on-proto) .internal{top:auto;bottom:calc(var(--gy) + 4px)}}
+.lockup .x{opacity:.6}
+.lockup .client{font-family:var(--display);font-weight:600;letter-spacing:.24em;font-size:12px}
+.lockup .dept{font-family:"Helvetica Neue",Helvetica,Arial,sans-serif;font-stretch:100%;font-weight:700;font-size:13px;letter-spacing:-.01em}
+.lockup .dept sup{font-size:8px;vertical-align:5px;margin-left:1px}
+.nav{justify-self:start;margin-left:-9px;display:flex;align-items:center;gap:2px;font-size:12px;font-variant-numeric:tabular-nums;color:var(--fg-2)}
+.nav button{width:32px;height:32px;display:grid;place-items:center;border-radius:50%;color:var(--fg)}
+.nav button:hover{background:rgba(255,255,255,.12)}
+.nav svg{width:14px;height:14px}
+.nav .count{padding:0 6px}
+body.on-proto .hint,body.on-proto .lockup{visibility:hidden}
+body.on-proto .nav{background:var(--chrome);border-radius:800px;padding:2px;opacity:.3;transition:opacity .2s;color:#fff}
+body.on-proto .nav:hover{opacity:1}
+
+/* Slide control: arrows + counter on every slide; prototypes add the design name.
+   Arrows walk the designs and, at either end, continue to the neighbouring slide. The slide rail is hidden here. */
+.sw{position:fixed;left:calc(var(--gx) - 2px);bottom:var(--gy);z-index:22;display:flex;align-items:center;height:40px;padding:2px;border-radius:999px;background:var(--chrome);color:#fff;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);box-shadow:0 10px 30px rgba(0,0,0,.22);transform-origin:0 100%;
+  transition:transform .55s cubic-bezier(.2,.9,.25,1.12),opacity .3s ease,filter .35s ease}
+body:not(.on-proto) .sw{background:rgba(255,255,255,.07);box-shadow:none}
+/* Prototypes: the control rests below the screen and rises when the pointer nears the bottom edge */
+body.autohide .sw:not(.show){transform:translateY(calc(100% + var(--gy) + 12px)) scale(.94);opacity:0;filter:blur(8px);pointer-events:none;transition:transform .4s cubic-bezier(.4,0,.6,1),opacity .25s ease,filter .3s ease}
+.peek{position:fixed;left:calc(var(--gx) - 2px);bottom:calc(6px + env(safe-area-inset-bottom,0px));z-index:21;width:120px;height:22px;display:none;place-items:center;cursor:pointer}
+.peek::before{content:"";width:44px;height:4px;border-radius:4px;background:rgba(0,0,0,.28);transition:width .3s ease,background .3s}
+.peek:hover::before{width:64px;background:rgba(0,0,0,.5)}
+body.autohide:not(.sw-show) .peek{display:grid;animation:peekIn .6s ease both}
+@keyframes peekIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){body.autohide .sw:not(.show){filter:none}}
+.sw[hidden]{display:none}
+/* Arrows + counter: identical on every slide, always in the same spot */
+.sw .ctl{display:flex;align-items:center;flex:none}
+.sw .arr{width:36px;height:36px;border-radius:50%;display:grid;place-items:center;position:relative}
+.sw .arr:hover{background:rgba(255,255,255,.12)}
+.sw .arr svg{width:13px;height:13px}
+.sw .arr[data-exit]::after{content:attr(data-exit);position:absolute;left:0;bottom:calc(100% + 12px);white-space:nowrap;font-size:11px;padding:5px 9px;border-radius:8px;background:var(--chrome);opacity:0;pointer-events:none;transition:opacity .2s}
+.sw .arr[data-exit]:hover::after{opacity:1}
+.sw .c{min-width:52px;text-align:center;font-variant-numeric:tabular-nums;font-size:12px;opacity:.7}
+/* Prototypes add the design name after the counter; it opens the list of designs */
+.sw .cur{display:flex;align-items:center;gap:8px;height:36px;margin-left:4px;padding:0 6px 0 12px;border-radius:999px;border-left:1px solid rgba(255,255,255,.14);border-top-left-radius:0;border-bottom-left-radius:0;min-width:0;max-width:min(400px,calc(100vw - 230px))}
+.sw .cur:hover{background:rgba(255,255,255,.08)}
+.sw .cur svg{width:10px;height:10px;flex:none;opacity:.5}
+.sw .l{font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+body:not(.on-proto) .sw .cur,body:not(.on-proto) .sw .info,body:not(.on-proto) .sw .lnk,body:not(.on-proto) .sw .tg{display:none}
+.sw .lnk{position:relative;flex:none;width:32px;height:36px;display:grid;place-items:center;opacity:.6;border-left:1px solid rgba(255,255,255,.14)}
+.sw .lnk:hover{opacity:1}
+.sw .lnk svg{width:15px;height:15px}
+.sw .lnk::after{content:attr(data-tip);position:absolute;bottom:calc(100% + 14px);left:50%;transform:translateX(-50%);white-space:nowrap;font-size:11px;padding:5px 9px;border-radius:8px;background:var(--chrome);color:#fff;opacity:0;pointer-events:none;transition:opacity .2s}
+.sw .lnk:hover::after,.sw .lnk.done::after{opacity:1}
+/* Explore switches */
+.sw .tg{display:flex;align-items:center;gap:4px;padding:0 6px 0 8px;border-left:1px solid rgba(255,255,255,.14);height:36px;flex:none}
+.sw .tg[hidden]{display:none}
+.sw .tg .t{display:flex;flex-direction:row;align-items:center;gap:8px;height:32px;padding:0 10px;border-radius:999px;line-height:16px;text-align:left;white-space:nowrap}
+.sw .tg .t:hover{background:rgba(255,255,255,.1)}
+.sw .tg .k{font-size:12px;opacity:.55}
+.sw .tg .v{font-size:12px;display:flex;align-items:center;gap:6px;height:16px}
+.sw .tg .v::before{content:"";width:22px;height:12px;border-radius:12px;background:rgba(255,255,255,.22);box-shadow:inset 0 0 0 1px rgba(255,255,255,.08);transition:background .2s;flex:none}
+.sw .tg .v::after{content:"";position:absolute}
+.sw .tg .t{position:relative}
+.sw .tg .t .v{position:relative}
+.sw .tg .t .v i{display:none}
+.sw .tg .t[aria-pressed="true"] .v::before{background:#fff}
+.sw .tg .v{--kx:2px}
+.sw .tg .t[aria-pressed="true"] .v{--kx:12px}
+.sw .tg .v::after{left:var(--kx);top:50%;width:8px;height:8px;margin-top:-4px;border-radius:50%;background:#000;transition:left .2s}
+.sw .tg .t[aria-pressed="false"] .v::after{background:rgba(255,255,255,.85)}
+.sw .tg .t[hidden]{display:none}
+.sw .of{flex:none;font-size:11px;opacity:.5;font-variant-numeric:tabular-nums}
+/* Brief hint: what this design is and what to try */
+.sw .info{position:relative;flex:none;width:32px;height:36px;display:grid;place-items:center;opacity:.6;cursor:help;outline:none}
+.sw .info:hover,.sw .info:focus-visible{opacity:1}
+.sw .info svg{width:15px;height:15px}
+.sw .tip{position:absolute;left:-8px;bottom:calc(100% + 14px);width:max-content;max-width:260px;padding:10px 12px;border-radius:12px;background:var(--chrome);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);font-size:12px;line-height:1.45;opacity:0;transform:translateY(4px);pointer-events:none;transition:opacity .2s,transform .2s}
+.sw .tip{color:rgba(255,255,255,.68)}
+.sw .tip em{display:block;font-style:normal;margin-top:4px}
+.sw .info:hover .tip,.sw .info:focus-visible .tip{opacity:1;transform:none}
+/* Desktop prototypes: the control stays put; a minimise button tucks it into a small chip */
+.sw .min{display:none;width:36px;height:36px;border-radius:50%;place-items:center;flex:none;margin-left:2px;border-left:1px solid rgba(255,255,255,.14);border-radius:0 999px 999px 0;opacity:.7}
+.sw .min:hover{opacity:1;background:rgba(255,255,255,.08)}
+.sw .min svg{width:13px;height:13px}
+body.desk .sw .min{display:grid}
+body.desk.sw-min .sw{transform:scale(.9);opacity:0;filter:blur(6px);pointer-events:none;transition:transform .35s cubic-bezier(.4,0,.6,1),opacity .2s ease,filter .25s ease}
+.restore{position:fixed;left:calc(var(--gx) - 2px);bottom:var(--gy);z-index:22;height:40px;padding:0 14px;border-radius:999px;background:var(--chrome);color:#fff;display:none;align-items:center;gap:0;box-shadow:0 8px 24px rgba(0,0,0,.2);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
+.restore svg{width:11px;height:11px;opacity:.8}
+.restore:hover{transform:scale(1.06)}
+body.desk.sw-min .restore{display:flex;animation:peekIn .45s cubic-bezier(.2,.9,.25,1.1) both}
+.rail .nav{display:none}
+.menu{position:absolute;left:0;bottom:calc(100% + 10px);width:max-content;min-width:300px;max-width:calc(100vw - 32px);background:var(--chrome);border-radius:14px;padding:6px;display:none;max-height:60vh;overflow:auto}
+.sw.open .menu{display:block}
+.menu button{display:grid;grid-template-columns:20px minmax(0,1fr);gap:8px;width:100%;text-align:left;padding:9px 10px;border-radius:9px}
+.menu button:hover{background:rgba(255,255,255,.08)}
+.menu button[aria-current="true"]{background:rgba(255,255,255,.16)}
+.menu kbd{font:inherit;font-size:11px;opacity:.5;font-variant-numeric:tabular-nums;padding-top:1px}
+.menu small{display:block;opacity:.55;font-size:11px;margin-top:2px}
+.menu .grp{font-size:10px;letter-spacing:.16em;text-transform:uppercase;opacity:.5;padding:10px 10px 4px}
+
+@media (max-width:760px){
+  .hint{visibility:hidden}
+  .index li button{gap:12px}
+  .sw{bottom:calc(14px + env(safe-area-inset-bottom,0px))}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+
+<div class="deck" id="deck" aria-live="polite"></div>
+
+<button type="button" class="peek" id="peek" aria-label="Show design controls"></button>
+<button type="button" class="restore" id="swRestore" aria-label="Show design controls" title="Show controls"><svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M9 2.5 4.5 7 9 11.5"/></svg><svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.5"><path d="m5 2.5 4.5 4.5L5 11.5"/></svg></button>
+<div class="sw" id="sw" hidden>
+  <div class="menu" id="menu" role="menu"></div>
+  <span class="ctl"><button type="button" class="arr" id="swPrev" aria-label="Previous design"><svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M9 2.5 4.5 7 9 11.5"/></svg></button>
+  <span class="c" id="swCount"></span>
+  <button type="button" class="arr" id="swNext" aria-label="Next design"><svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.5"><path d="m5 2.5 4.5 4.5L5 11.5"/></svg></button></span>
+  <button type="button" class="cur" id="swCur" aria-haspopup="menu" aria-expanded="false"><span class="l" id="swLabel"></span></button>
+  <span class="info" id="swInfo" tabindex="0" role="button" aria-label="About this design" aria-describedby="swTip"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3"><circle cx="8" cy="8" r="6.5"/><path d="M8 7.2v4M8 4.8v.1" stroke-linecap="round"/></svg><span class="tip" role="tooltip" id="swTip"></span></span>
+  <span class="tg" id="swTg" hidden>
+    <button type="button" class="t" id="tgCats" aria-pressed="true" title="Category links: shown above the filters, or only inside the filter"><span class="k">Category links</span><span class="v" id="tgCatsV">Shown</span></button>
+    <button type="button" class="t" id="tgSort" aria-pressed="false" title="Sort control: plain text or inside a pill"><span class="k">Sort</span><span class="v" id="tgSortV">Text</span></button>
+    <button type="button" class="t" id="tgIcon" aria-pressed="false" title="Add to Bag symbol: shopping bag with a plus, or a plain plus"><span class="k">Symbol</span><span class="v" id="tgIconV">Bag +</span></button>
+  </span>
+  <button type="button" class="lnk" id="swLink" aria-label="Copy link to this design" data-tip="Copy link"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"><path d="M6.6 9.4a2.6 2.6 0 0 0 3.7 0l2.2-2.2a2.6 2.6 0 0 0-3.7-3.7L7.9 4.4"/><path d="M9.4 6.6a2.6 2.6 0 0 0-3.7 0L3.5 8.8a2.6 2.6 0 0 0 3.7 3.7l.9-.9"/></svg></button>
+  <button type="button" class="min" id="swMin" aria-label="Minimise controls" title="Minimise"><svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M3.5 7h7"/></svg></button>
+</div>
+
+<div class="rail">
+  <span class="lockup"><span class="client" data-brand="coach" data-h="11">LOGO</span><span class="x">×</span><span class="dept">BASIC/DEPT<sup>®</sup></span></span>
+  <div class="nav" id="nav">
+    <button type="button" id="prev" aria-label="Previous slide"><svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M9 2.5 4.5 7 9 11.5"/></svg></button>
+    <span class="count" id="count"></span>
+    <button type="button" id="next" aria-label="Next slide"><svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.5"><path d="m5 2.5 4.5 4.5L5 11.5"/></svg></button>
+  </div>
+</div>
+
+<script>
+// opts: [id, title, hint, group, src override]. Group labels tell what is changing inside a chapter.
+// Six chapters: three header options, each on desktop and mobile. Every chapter shows the three header treatments.
+// opts: [id, title, hint]. Inside each prototype: switch Coach / Coach Outlet from the header, open the PLP and a PDP.
+const CHAPTERS=[
+{
+"id": "v1-desktop",
+"topic": "v1",
+"name": "V1 · Logos in nav",
+"platform": "Desktop",
+"device": "desktop",
+"src": "header.html",
+"qs": [
+[
+"Both logos always visible in the nav, the active brand underlined",
+"How clear is it which brand you are in, and how to switch?"
+],
+[
+"Header contrast over the hero: gradient, transparent or solid white",
+"Which treatment keeps the header legible on every page?"
+]
+],
+"opts": [
+[
+"v1-gradient",
+"Gradient · white text",
+"Dark gradient behind the nav, white text over the hero"
+],
+[
+"v1-transparent",
+"Transparent · black text",
+"No background, black text over the hero"
+],
+[
+"v1-white",
+"Solid white · black text",
+"White bar, content starts below the header"
+]
+]
+},
+{
+"id": "v1-mobile",
+"topic": "v1",
+"name": "V1 · Logos in nav",
+"platform": "Mobile",
+"device": "mobile",
+"src": "header.html",
+"qs": [
+[
+"Both logos always visible in the nav, the active brand underlined",
+"How clear is it which brand you are in, and how to switch?"
+],
+[
+"Header contrast over the hero: gradient, transparent or solid white",
+"Which treatment keeps the header legible on every page?"
+]
+],
+"opts": [
+[
+"v1-gradient",
+"Gradient · white text",
+"Dark gradient behind the nav, white text over the hero"
+],
+[
+"v1-transparent",
+"Transparent · black text",
+"No background, black text over the hero"
+],
+[
+"v1-white",
+"Solid white · black text",
+"White bar, content starts below the header"
+]
+]
+},
+{
+"id": "v2-desktop",
+"topic": "v2",
+"name": "V2 · Logo switch in utility bar",
+"platform": "Desktop",
+"device": "desktop",
+"src": "header.html",
+"qs": [
+[
+"Brand switch moved to the utility bar, one brand logo in the nav",
+"Is the switch easy to find without competing with the main logo?"
+],
+[
+"Header contrast over the hero: gradient, transparent or solid white",
+"Which treatment keeps the header legible on every page?"
+]
+],
+"opts": [
+[
+"v2-gradient",
+"Gradient · white text",
+"Dark gradient behind the nav, white text over the hero"
+],
+[
+"v2-transparent",
+"Transparent · black text",
+"No background, black text over the hero"
+],
+[
+"v2-white",
+"Solid white · black text",
+"White bar, content starts below the header"
+]
+]
+},
+{
+"id": "v2-mobile",
+"topic": "v2",
+"name": "V2 · Logo switch in utility bar",
+"platform": "Mobile",
+"device": "mobile",
+"src": "header.html",
+"qs": [
+[
+"Brand switch moved to the utility bar, one brand logo in the nav",
+"Is the switch easy to find without competing with the main logo?"
+],
+[
+"Header contrast over the hero: gradient, transparent or solid white",
+"Which treatment keeps the header legible on every page?"
+]
+],
+"opts": [
+[
+"v2-gradient",
+"Gradient · white text",
+"Dark gradient behind the nav, white text over the hero"
+],
+[
+"v2-transparent",
+"Transparent · black text",
+"No background, black text over the hero"
+],
+[
+"v2-white",
+"Solid white · black text",
+"White bar, content starts below the header"
+]
+]
+},
+{
+"id": "v3-desktop",
+"topic": "v3",
+"name": "V3 · Text switch in utility bar",
+"platform": "Desktop",
+"device": "desktop",
+"src": "header.html",
+"qs": [
+[
+"Brand switch as text in the utility bar, one brand logo in the nav",
+"Does a text switch read clearly as a way to change store?"
+],
+[
+"Header contrast over the hero: gradient, transparent or solid white",
+"Which treatment keeps the header legible on every page?"
+]
+],
+"opts": [
+[
+"v3-gradient",
+"Gradient · white text",
+"Dark gradient behind the nav, white text over the hero"
+],
+[
+"v3-transparent",
+"Transparent · black text",
+"No background, black text over the hero"
+],
+[
+"v3-white",
+"Solid white · black text",
+"White bar, content starts below the header"
+]
+]
+},
+{
+"id": "v3-mobile",
+"topic": "v3",
+"name": "V3 · Text switch in utility bar",
+"platform": "Mobile",
+"device": "mobile",
+"src": "header.html",
+"qs": [
+[
+"Brand switch as text in the utility bar, one brand logo in the nav",
+"Does a text switch read clearly as a way to change store?"
+],
+[
+"Header contrast over the hero: gradient, transparent or solid white",
+"Which treatment keeps the header legible on every page?"
+]
+],
+"opts": [
+[
+"v3-gradient",
+"Gradient · white text",
+"Dark gradient behind the nav, white text over the hero"
+],
+[
+"v3-transparent",
+"Transparent · black text",
+"No background, black text over the hero"
+],
+[
+"v3-white",
+"Solid white · black text",
+"White bar, content starts below the header"
+]
+]
+}
+];
+// Old links (#atb-hover/icon, #filters-style-intro…) land on the merged chapter
+const LEGACY_OPT={"atb-mobile/icon":"current~bag","atb-desktop/icon":"current~bag"};
+const LEGACY={"atb-hover":"atb-desktop","atb-display":"atb-desktop","filters-style":"filters-desktop","filters-layout":"filters-desktop"};
+
+const slides=[{type:"cover",id:"cover"},{type:"index",id:"index"}];
+CHAPTERS.forEach((ins,ci)=>{ins.section={id:ins.topic,name:ins.name};ins.code=String(ci+1).padStart(2,"0");
+  // Titles: the live design stays "Current …"; every other design reads "Op N: what it is"
+  let it=0; ins.opts.forEach(o=>{ if(o[0]==="current") return; it++; o[1]=`Op ${it}: ${o[1]}`; });
+  slides.push({type:"divider",id:ins.id+"-intro",ins});
+  slides.push({type:"proto",id:ins.id,ins,opt:0});
+});
+slides.push({type:"end",id:"end"});
+
+const esc=t=>String(t).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const deck=document.getElementById('deck');
+const ICON={mobile:'<svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1"><rect x="3" y=".75" width="6" height="10.5" rx="1.2"/><path d="M5.25 9.4h1.5"/></svg>',
+  desktop:'<svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1"><rect x=".75" y="1.5" width="10.5" height="7" rx=".8"/><path d="M4 11h4M6 8.5V11"/></svg>'};
+const tags=ins=>`<span class="tag dev">${ICON[ins.device]}${ins.platform}</span><span class="tag cnt">${ins.opts.length} designs</span>`;
+
+deck.innerHTML=slides.map((s,i)=>{
+  if(s.type==="end") return `<section class="slide cover end" data-i="${i}" aria-label="Closing"><div class="pad">
+    <h1 class="title">Thanks for reviewing</h1>
+  </div></section>`;
+  if(s.type==="cover") return `<section class="slide cover" data-i="${i}" aria-label="Cover"><div class="pad">
+    <h1 class="title">Navigation Redesign<span class="t2">Coach / Coach Outlet header</span></h1>
+  </div></section>`;
+  if(s.type==="index") return `<section class="slide index" data-i="${i}" aria-label="Index"><div class="pad"><div class="wrap">
+    <h2 class="title">Index</h2>
+    <ol>${CHAPTERS.map(ins=>`<li><button type="button" data-go="${ins.id}-intro"><span class="q">${ins.name}<em> · ${ins.platform}</em></span><span class="num">${ins.code}</span></button></li>`).join('')}</ol>
+  </div></div></section>`;
+  const ins=s.ins;
+  if(s.type==="divider") return `<section class="slide divider" data-i="${i}" aria-label="${esc(ins.name)} ${ins.platform}"><div class="pad">
+    <h2 class="title">${ins.name}<span class="plat">${ins.platform}</span></h2>
+    <div class="qs"><p class="lbl">What we explored</p><ul>${ins.qs.map(q=>`<li title="${esc(q[1])}">${esc(q[0])}</li>`).join('')}</ul></div>
+  </div></section>`;
+  return `<section class="slide proto ${ins.device}" data-i="${i}" aria-label="${esc(ins.section.name)} ${ins.platform} prototype">${ins.device==="mobile"
+    ?`<div class="stage"><div class="phone"><div class="screen" data-frame><div class="ios" aria-hidden="true"><span class="tm">9:41</span><i class="di"></i><svg class="st" viewBox="0 0 79 14"><path d="M17 .67a1 1 0 0 0-1 1V12a1 1 0 0 0 1 1h1.33a1 1 0 0 0 1-1V1.67a1 1 0 0 0-1-1H17ZM10.67 4.33a1 1 0 0 1 1-1H13a1 1 0 0 1 1 1V12a1 1 0 0 1-1 1h-1.33a1 1 0 0 1-1-1V4.33ZM6.33 6a1 1 0 0 0-1 1v5a1 1 0 0 0 1 1h1.34a1 1 0 0 0 1-1V7a1 1 0 0 0-1-1H6.33ZM1 8.33a1 1 0 0 0-1 1V12a1 1 0 0 0 1 1h1.33a1 1 0 0 0 1-1V9.33a1 1 0 0 0-1-1H1Z"/><path fill-rule="evenodd" d="M35.16 3.23c2.47 0 4.84.96 6.63 2.67.13.13.35.13.48 0l1.29-1.31a.36.36 0 0 0 0-.51 12.27 12.27 0 0 0-16.79 0 .36.36 0 0 0 0 .51l1.29 1.31c.13.13.35.13.48 0a9.54 9.54 0 0 1 6.62-2.67Zm0 4.27c1.36 0 2.66.51 3.67 1.43.13.13.35.13.48-.01l1.29-1.31a.36.36 0 0 0-.01-.52 7.97 7.97 0 0 0-10.86 0 .36.36 0 0 0 0 .52l1.28 1.31c.13.14.35.14.48.01a5.4 5.4 0 0 1 3.67-1.43Zm2.58 2.87a.36.36 0 0 1-.11.26l-2.22 2.27a.34.34 0 0 1-.49 0l-2.22-2.27a.36.36 0 0 1 .01-.51 3.85 3.85 0 0 1 5.02 0c.07.06.11.16.01.25Z"/><path d="M52.99 6.6c0-1.5 0-2.24.29-2.81.26-.5.67-.91 1.17-1.17.57-.29 1.32-.29 2.81-.29h12.47c1.49 0 2.24 0 2.81.29.5.26.91.67 1.17 1.17.29.57.29 1.32.29 2.81v.46c0 1.5 0 2.24-.29 2.81-.26.5-.67.91-1.17 1.17-.57.29-1.32.29-2.81.29H57.26c-1.49 0-2.24 0-2.81-.29-.5-.26-.91-.67-1.17-1.17-.29-.57-.29-1.32-.29-2.81V6.6Z"/><path opacity=".4" fill-rule="evenodd" d="M69.51.33H57.47c-2.4 0-3.6 0-4.53.38a4.5 4.5 0 0 0-2.44 2.44c-.38.93-.38 2.13-.38 4.53s0 3.6.38 4.53a4.5 4.5 0 0 0 2.44 2.44c.93.38 2.13.38 4.53.38h12.04c2.4 0 3.6 0 4.53-.38a4.5 4.5 0 0 0 2.44-2.44c.38-.93.38-2.13.38-4.53s0-3.6-.38-4.53A4.5 4.5 0 0 0 74.04.71C73.11.33 71.91.33 69.51.33ZM57.49 1.33h12c2.2 0 3.3 0 4.02.3a3.5 3.5 0 0 1 1.9 1.9c.3.72.3 1.82.3 4.02s0 3.3-.3 4.02a3.5 3.5 0 0 1-1.9 1.9c-.72.3-1.82.3-4.02.3h-12c-2.2 0-3.3 0-4.02-.3a3.5 3.5 0 0 1-1.9-1.9c-.3-.72-.3-1.82-.3-4.02s0-3.3.3-4.02a3.5 3.5 0 0 1 1.9-1.9c.72-.3 1.82-.3 4.02-.3Z"/><path opacity=".4" d="M76.99 4.83a2.17 2.17 0 0 1 0 4v-4Z"/></svg><span class="url">coach.com</span></div></div></div></div>`
+    :`<div data-frame style="position:absolute;inset:0"></div>`}</section>`;
+}).join('');
+
+// Iframes are created on demand (current slide and the next two)
+// Prototype pages carry a version so the browser never shows a stale cached copy inside the frames
+const PV='v=101';
+// Explore switches (Filters mobile): category links shown / inside filter, sort as text / pill. Shared across that insight's designs.
+const CFG={cats:1,sort:"text",icon:"bag",cur:"plus"};
+// Which switch value a design uses: Current (mobile) has its own, starting on Plus; explored designs share one, starting on Bag +
+function iconKey(s,k){if(!s.ins.iconSwitch)return null;const id=s.ins.opts[k??s.opt][0];if(id!=="current")return "icon";return s.ins.iconOnCurrent?"cur":null;}
+function flags(s,k){if(s.ins.iconSwitch){const ik=iconKey(s,k);return ik?`~${CFG[ik]}`:'';}if(!s.ins.toggles)return '';const id=s.ins.opts[k??s.opt][0];const sort=["op1a","op1b","op1c","op2b","op3-links","op3-box","op3-wide"].includes(id)?"st":(CFG.sort==="pill"?"sp":"st");return `~c${CFG.cats}~${sort}`;}
+function srcFor(s,k){const o=s.ins.opts[k];const u=o[4]||`${s.ins.src}#${o[0]}`;const [f,h]=u.split('#');return `${f}?${PV}${h?'#'+h+flags(s,k):''}`;}
+function ensureFrame(i){
+  const s=slides[i]; if(!s||s.type!=="proto") return;
+  const host=deck.children[i].querySelector('[data-frame]');
+  if(host.querySelector('iframe')) return;
+  const f=document.createElement('iframe'); f.title=`${s.ins.section.name} ${s.ins.platform} prototype`; f.src=srcFor(s,s.opt);
+  host.appendChild(f); s.frame=f;
+}
+function setOpt(i,k){
+  const s=slides[i]; const L=s.ins.opts.length; k=(k+L)%L; s.opt=k;
+  if(s.frame){
+    const now=s.frame.getAttribute('src'), want=srcFor(s,k);
+    if(now.split('#')[0]===want.split('#')[0]){ try{ s.frame.contentWindow.location.hash=want.split('#')[1]; }catch(_){ s.frame.src=want; } s.frame.setAttribute('src',want); }
+    else s.frame.src=want;
+  }
+  if(i===cur){ paintSwitcher(); syncHash(); }
+}
+// Shareable link per design: #slide/design (+ ~links|nolinks ~text|pill on Filters mobile)
+function linkFor(i){const s=slides[i];if(!s||s.type!=="proto")return s?s.id:"";let h=`${s.id}/${s.ins.opts[s.opt][0]}`;if(s.ins.toggles)h+=`~${CFG.cats?"links":"nolinks"}~${CFG.sort}`;{const ik=iconKey(s);if(ik&&CFG[ik]!==(ik==='cur'?'plus':'bag'))h+=`~${CFG[ik]}`;}return h;}
+function syncHash(){try{history.replaceState(null,"","#"+linkFor(cur));}catch(_){}}
+function openHash(h,initial){
+  let [sid,rest]=(h||"").split('/');const lg=sid.replace(/-intro$/,"");if(LEGACY[lg])sid=LEGACY[lg]+(sid.endsWith("-intro")?"-intro":"");if(rest&&LEGACY_OPT[sid+"/"+rest.split("~")[0]])rest=LEGACY_OPT[sid+"/"+rest.split("~")[0]];const i=slides.findIndex(s=>s.id===sid);
+  if(i<0){ if(initial) go(0,true); return; }
+  let k=-1;
+  if(rest&&slides[i].type==="proto"){const [oid,...fl]=rest.split('~');fl.forEach(f=>{if(f==="links")CFG.cats=1;if(f==="nolinks")CFG.cats=0;if(f==="pill"||f==="text")CFG.sort=f;});k=slides[i].ins.opts.findIndex(o=>o[0]===oid);const ik=k>-1?iconKey(slides[i],k):null;fl.forEach(f=>{if(ik&&(f==="plus"||f==="bag"))CFG[ik]=f;});}
+  if(k>-1&&i!==cur) slides[i].opt=k;
+  go(i,true); if(k>-1) setOpt(i,k); else syncHash();
+}
+
+// Fit the phone in the space above the control bar, measured from the bar itself
+function fitPhone(){
+  const bar=document.getElementById('sw');
+  const barH=(bar&&bar.offsetHeight)||70, bottom=(bar&&parseFloat(getComputedStyle(bar).bottom))||24;
+  // The control sits bottom-left; the phone only makes room for it when the two would overlap
+  const left=(bar&&parseFloat(getComputedStyle(bar).left))||24, barW=Math.max(300,(bar&&bar.offsetWidth)||0);
+  const fit=room=>Math.min(1,(innerHeight-24-room)/812,(innerWidth-32)/395);
+  let pb=24, s=fit(pb);
+  if(left+barW+16>(innerWidth-375*s)/2){pb=bottom+barH+20; s=fit(pb);}
+  document.documentElement.style.setProperty('--phone-w',(375*s).toFixed(1)+'px');
+  document.querySelectorAll('.proto.mobile').forEach(el=>{el.style.setProperty('--pb',pb+'px');el.style.setProperty('--s',s.toFixed(4));el.style.setProperty('--si',((375*s-20*s)/375).toFixed(4));});
+}
+addEventListener('resize',fitPhone); fitPhone();
+
+const sw=document.getElementById('sw'),menu=document.getElementById('menu'),swCur=document.getElementById('swCur');
+// Numbering: each design of a prototype counts as its own slide
+function pageNo(i,opt){let n=0;for(let k=0;k<i;k++)n+=slides[k].type==="proto"?slides[k].ins.opts.length:1;return n+(opt||0)+1;}
+function pageTotal(){return pageNo(slides.length,0)-1;}
+function paintSwitcher(){
+  const s=slides[cur];
+  const pad=n=>String(n).padStart(2,"0"), pN=document.getElementById('swNext'), pP=document.getElementById('swPrev');
+  sw.hidden=false;
+  if(s.type!=="proto"){
+    document.getElementById('swCount').textContent=`${pad(pageNo(cur))} / ${pad(pageTotal())}`;
+    delete pN.dataset.exit; delete pP.dataset.exit; pN.setAttribute('aria-label','Next slide'); pP.setAttribute('aria-label','Previous slide');
+    menu.innerHTML=''; document.getElementById('swTg').hidden=true; return;
+  }
+  const o=s.ins.opts[s.opt];
+  document.getElementById('swLabel').textContent=o[1]+(o[3]?` · ${o[3].replace('With category tabs','with tabs').replace('Without category tabs','no tabs')}`:'');
+  const L=s.ins.opts.length;
+  document.getElementById('swCount').textContent=`${pad(pageNo(cur,s.opt))} / ${pad(pageTotal())}`;
+  document.getElementById('swTip').innerHTML=`${esc(o[2])}.<em>${esc(s.ins.section.id==="atb"?"Try Add to Bag on any product.":s.ins.toggles?"Open the filters to try it. Use the switches to compare category links and sort styles.":"Open the filters to try it.")}</em>`;
+  const tg=document.getElementById('swTg'), ik=iconKey(s), iconOn=!!ik; tg.hidden=!s.ins.toggles&&!iconOn;
+  document.getElementById('tgCats').hidden=!s.ins.toggles; if(!s.ins.toggles) document.getElementById('tgSort').hidden=true;
+  const ti=document.getElementById('tgIcon'); ti.hidden=!iconOn; if(ik){ti.setAttribute('aria-pressed',CFG[ik]==='bag'); document.getElementById('tgIconV').textContent=CFG[ik]==='plus'?'Plus':'Bag +';}
+  if(s.ins.toggles){
+    const tc=document.getElementById('tgCats'),ts=document.getElementById('tgSort');
+    tc.setAttribute('aria-pressed',CFG.cats===1); document.getElementById('tgCatsV').textContent=CFG.cats?'Shown':'In filter';
+    ts.setAttribute('aria-pressed',CFG.sort==="pill"); document.getElementById('tgSortV').textContent=CFG.sort==="pill"?'Pill':'Text';
+    const noPill=["op1a","op1b","op1c","op2b","op3-links","op3-box","op3-wide"].includes(o[0]); ts.hidden=noPill; ts.querySelector('.k').textContent=o[0]==="current"?'Filter & Sort':'Sort'; ts.title=o[0]==="current"?'Filter & Sort entry: plain text or inside a pill':o[0]==="op1a"?'This design keeps Filters and Sort as text':'Sort control: plain text or inside a pill';
+  }
+  const nxt=slides[cur+1], prv=slides[cur-1];
+  if(s.opt===L-1&&nxt){pN.dataset.exit=nxt.type==="divider"?`Next: ${nxt.ins.code} ${nxt.ins.section.name} · ${nxt.ins.platform}`:'Next slide';pN.setAttribute('aria-label',pN.dataset.exit);}else{delete pN.dataset.exit;pN.setAttribute('aria-label','Next design');}
+  if(s.opt===0&&prv){pP.dataset.exit='Back to the intro';pP.setAttribute('aria-label',pP.dataset.exit);}else{delete pP.dataset.exit;pP.setAttribute('aria-label','Previous design');}
+  let g=null;
+  menu.innerHTML=s.ins.opts.map((o,k)=>{let h='';if(o[3]&&o[3]!==g){g=o[3];h=`<div class="grp">${esc(g)}</div>`;}
+    return h+`<button type="button" role="menuitem" data-k="${k}" aria-current="${k===s.opt}"><kbd>${k+1}</kbd><span>${esc(o[1])}<small>${esc(o[2])}</small></span></button>`}).join('');
+}
+function applyCfg(){const s=slides[cur];if(!s||!(s.ins.toggles||s.ins.iconSwitch))return;setOpt(cur,s.opt,true);}
+document.getElementById('tgCats').onclick=()=>{CFG.cats=CFG.cats?0:1;applyCfg();};
+document.getElementById('tgIcon').onclick=()=>{const ik=iconKey(slides[cur]);if(!ik)return;CFG[ik]=CFG[ik]==='plus'?'bag':'plus';applyCfg();};
+document.getElementById('tgSort').onclick=()=>{CFG.sort=CFG.sort==="pill"?"text":"pill";applyCfg();};
+document.getElementById('swLink').onclick=async e=>{
+  const b=e.currentTarget,url=location.href;let ok=false;
+  try{await navigator.clipboard.writeText(url);ok=true;}catch(_){try{const t=document.createElement('textarea');t.value=url;document.body.appendChild(t);t.select();ok=document.execCommand('copy');t.remove();}catch(__){}}
+  b.dataset.tip=ok?'Link copied':'Copy failed';b.classList.add('done');setTimeout(()=>{b.classList.remove('done');b.dataset.tip='Copy link';},1600);
+};
+document.getElementById('swPrev').onclick=()=>onKey('ArrowLeft',false);
+document.getElementById('swNext').onclick=()=>onKey('ArrowRight',false);
+swCur.onclick=()=>{const o=sw.classList.toggle('open');swCur.setAttribute('aria-expanded',o);};
+menu.addEventListener('click',e=>{const b=e.target.closest('[data-k]');if(!b)return;setOpt(cur,+b.dataset.k);sw.classList.remove('open');swCur.setAttribute('aria-expanded','false');});
+document.addEventListener('click',e=>{if(!sw.contains(e.target)){sw.classList.remove('open');swCur.setAttribute('aria-expanded','false');}});
+
+let cur=-1;
+function go(i,fromHash){
+  i=Math.max(0,Math.min(slides.length-1,i)); if(i===cur) return;
+  if(cur>-1) deck.children[cur].classList.remove('on');
+  cur=i; deck.children[i].classList.add('on');
+  [i,i+1,i+2].forEach(ensureFrame);
+  document.body.classList.toggle('on-proto',slides[i].type==="proto");
+  document.getElementById('count').textContent=`${String(i+1).padStart(2,"0")} / ${String(slides.length).padStart(2,"0")}`;
+  document.querySelectorAll('.ios.dim').forEach(x=>x.classList.remove('dim'));
+  sw.classList.remove('open'); paintSwitcher();
+  const desk=slides[i].type==="proto"&&slides[i].ins.device==="desktop";
+  document.body.classList.toggle('desk',desk);
+  // The control is fixed on every slide (no hover reveal)
+  document.body.classList.remove('autohide'); sw.classList.remove('show'); document.body.classList.remove('sw-show');
+  fitPhone();
+  if(!fromHash) syncHash();
+}
+document.getElementById('prev').onclick=()=>go(cur-1);
+document.getElementById('next').onclick=()=>go(cur+1);
+deck.addEventListener('click',e=>{const b=e.target.closest('[data-go]');if(b)go(slides.findIndex(s=>s.id===b.dataset.go));});
+function onKey(key,shift){
+  const s=slides[cur];
+  // On a prototype, ← → walk through its designs first, then leave the slide at either end
+  if(s.type==="proto"&&!shift&&key==="ArrowRight"&&s.opt<s.ins.opts.length-1){setOpt(cur,s.opt+1);return true;}
+  if(s.type==="proto"&&!shift&&key==="ArrowLeft"&&s.opt>0){setOpt(cur,s.opt-1);return true;}
+  if(s.type==="proto"&&(shift&&(key==="ArrowLeft"||key==="ArrowRight")||key==="["||key==="]")){setOpt(cur,s.opt+((key==="ArrowRight"||key==="]")?1:-1));return true;}
+  if(s.type==="proto"&&/^[1-9]$/.test(key)){if(+key<=s.ins.opts.length)setOpt(cur,+key-1);return true;}
+  if(key==="ArrowRight"||key==="PageDown"||key===" ") {const was=cur;go(cur+1);if(cur===was)return true;const t=slides[cur];if(key==="ArrowRight"&&t.type==="proto"&&t.opt)setOpt(cur,0);return true;}
+  if(key==="ArrowLeft"||key==="PageUp") {const was=cur;go(cur-1);if(cur===was)return true;const t=slides[cur];if(key==="ArrowLeft"&&t.type==="proto")setOpt(cur,t.ins.opts.length-1);return true;}
+  if(key==="Home"){go(0);return true;} if(key==="End"){go(slides.length-1);return true;}
+  if(key==="Escape"){sw.classList.remove('open');return true;}
+  return false;
+}
+document.addEventListener('keydown',e=>{if(onKey(e.key,e.shiftKey))e.preventDefault();});
+addEventListener('message',e=>{const d=e.data;if(!d)return;if(d.deckKey){onKey(d.deckKey,!!d.shift);}if(d.deckPointer){onPointer(d.deckPointer.y,d.deckPointer.h);}if('deckSheet' in d){document.querySelectorAll('.ios').forEach(x=>x.classList.toggle('dim',!!d.deckSheet));}});
+// Reveal / conceal the control bar on desktop prototypes
+let hideT=null;
+function conceal(){
+  if(sw.matches(':hover')||sw.classList.contains('open')||sw.contains(document.activeElement)){hideT=setTimeout(conceal,250);return;}
+  hideT=null; if(!document.body.classList.contains('autohide')) return;
+  sw.classList.remove('show'); document.body.classList.remove('sw-show');
+}
+function reveal(ms){
+  sw.classList.add('show'); document.body.classList.add('sw-show');
+  clearTimeout(hideT); hideT=ms?setTimeout(conceal,ms):null;
+}
+function onPointer(y,h){
+  if(!document.body.classList.contains('autohide')) return;
+  if(h-y<140){ reveal(0); }
+  else if(sw.classList.contains('show')&&!hideT){ hideT=setTimeout(conceal,60); }
+}
+addEventListener('mousemove',e=>onPointer(e.clientY,innerHeight),{passive:true});
+document.getElementById('peek').addEventListener('click',()=>reveal(3500));
+// Minimise (desktop prototypes); remembered for this viewer
+function setMin(on){document.body.classList.toggle('sw-min',on);sw.classList.remove('open');try{localStorage.setItem('deck-sw-min',on?'1':'');}catch(_){}}
+try{if(localStorage.getItem('deck-sw-min'))document.body.classList.add('sw-min');}catch(_){}
+document.getElementById('swMin').onclick=e=>{e.stopPropagation();setMin(true);};
+document.getElementById('swRestore').onclick=()=>setMin(false);
+addEventListener('hashchange',()=>openHash(decodeURIComponent(location.hash.slice(1)),false));
+openHash(decodeURIComponent(location.hash.slice(1)),true);
+</script>
