@@ -102,6 +102,7 @@ body.dragging .stage{pointer-events:none}
     </div>
     <div class="grp" id="gF"><span>Header</span><div class="seg" id="segF"></div></div>
     <div class="grp" id="gH"><span>Background</span><div class="seg" id="segH"></div></div>
+    <div class="grp" id="gT" style="display:none"><span>Tabs</span><div class="seg" id="segT"></div></div>
   </div>
 </aside>
 
@@ -115,7 +116,8 @@ const VERS=[
   {id:"v0",short:"Current",name:"Current · coach.com",desc:"Live header today: brand tabs in the dark bar, white logo row and menu"},
   {id:"v1",name:"V1 · Logos in nav",desc:"Coach and Coach Outlet logos side by side in the nav, the active brand underlined"},
   {id:"v2",name:"V2 · Logos in top bar",desc:"Small brand logos in the dark utility bar, one brand logo in the nav"},
-  {id:"v3",name:"V3 · Text in top bar",desc:"Brand names as text in the dark utility bar, one brand logo in the nav"}
+  {id:"v3",name:"V3 · Text in top bar",desc:"Brand names as text in the dark utility bar, one brand logo in the nav"},
+  {id:"v4",name:"V4 · Brand tabs in utility bar",desc:"Coach and Coach Outlet as tabs in the dark utility bar, with the tab style set in Tabs"}
 ];
 // Header treatments, named by the text colour / bar:
 // White = white text over a dark gradient · Black = black text, no background · Solid = white bar · Blend = adapts to the background
@@ -125,15 +127,17 @@ const STY_ID=f=>f==='solid'?'white':'gradient';
 const FROM_ID={gradient:"transparent",transparent:"transparent",blend:"transparent",white:"solid"};
 const DEV=[["desktop","Desktop"],["mobile","Mobile"]];
 const HERO=[["dark","Dark","#3b2a22"],["mid","Mid","#7d6a5c"],["light","Light","#e8dccb"]];
-const S={v:1,f:"solid",d:"desktop",h:"mid"};
+const S={v:1,f:"solid",d:"desktop",h:"mid",t:"underline"};
+// Tab styles for V4 (Figma: Tabs / Dot, Background, Simple, Underline, Indicator)
+const TABS=[["dot","Dot"],["background","Background"],["simple","Simple"],["underline","Underline"],["indicator","Indicator"]];
 
 const seg=(el,list,key,sw)=>{el.innerHTML=list.map(([id,l,c])=>`<button type="button" data-k="${key}" data-id="${id}">${c?`<i class="sw" style="background:${c}"></i>`:''}${l}</button>`).join('');};
-seg(document.getElementById('segF'),FILL,'f'); seg(document.getElementById('segD'),DEV,'d'); seg(document.getElementById('segH'),HERO,'h');
+seg(document.getElementById('segF'),FILL,'f'); seg(document.getElementById('segD'),DEV,'d'); seg(document.getElementById('segH'),HERO,'h'); seg(document.getElementById('segT'),TABS,'t');
 document.getElementById('pips').innerHTML=VERS.map((v,i)=>`<button type="button" data-v="${i}" aria-label="${v.name}">${v.short||v.id.toUpperCase()}</button>`).join('');
 
 const fDesk=document.getElementById('fDesk'), fMob=document.getElementById('fMob');
 const isCur=()=>VERS[S.v].id==='v0';
-const want=()=>isCur()?'v0-white~hero-mid':`${VERS[S.v].id}-${STY_ID(S.f)}~hero-${S.h}`;
+const want=()=>isCur()?'v0-white~hero-mid':`${VERS[S.v].id}-${STY_ID(S.f)}~hero-${S.h}${VERS[S.v].id==='v4'?'~tabs-'+S.t:''}`;
 function load(f){
   const h=want(); const cur=f.getAttribute('src')||'';
   if(cur.startsWith('header.html')){ try{ f.contentWindow.location.hash=h; f.setAttribute('src','header.html#'+h); return; }catch(_){ } }
@@ -151,9 +155,10 @@ function apply(push){
   document.querySelectorAll('#pips button').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.v===S.v));
   document.querySelectorAll('.seg button').forEach(b=>b.setAttribute('aria-pressed',S[b.dataset.k]===b.dataset.id));
   const m=S.d==='mobile';
+  document.getElementById('gT').style.display=V.id==='v4'?'':'none';
   document.getElementById('desk').hidden=m; document.getElementById('mob').hidden=!m;
   load(m?fMob:fDesk);
-  const h=`#${V.id}/${STY_ID(S.f)}/${S.d}/${S.h}`; if(push&&location.hash!==h) history.replaceState(null,'',h);
+  const h=`#${V.id}/${STY_ID(S.f)}/${S.d}/${S.h}${V.id==='v4'?'/'+S.t:''}`; if(push&&location.hash!==h) history.replaceState(null,'',h);
 }
 function set(k,val){ S[k]=val; apply(true); }
 function step(d){ S.v=(S.v+d+VERS.length)%VERS.length; apply(true); }
@@ -187,9 +192,9 @@ document.addEventListener('keydown',e=>{ if(e.metaKey||e.ctrlKey||e.altKey) retu
 // Keys pressed inside the prototype are forwarded by embed.js
 window.addEventListener('message',e=>{ if(e.data&&e.data.deckKey) key(e.data.deckKey); });
 // Shareable state: #v2/white/mobile/dark
-(function(){ const [v,s,d,h]=location.hash.slice(1).split('/');
+(function(){ const [v,s,d,h,t]=location.hash.slice(1).split('/');
   const vi=VERS.findIndex(x=>x.id===v); if(vi>-1) S.v=vi;
-  if(FROM_ID[s]) S.f=FROM_ID[s]; if(DEV.some(x=>x[0]===d)) S.d=d; if(HERO.some(x=>x[0]===h)) S.h=h; })();
+  if(FROM_ID[s]) S.f=FROM_ID[s]; if(DEV.some(x=>x[0]===d)) S.d=d; if(HERO.some(x=>x[0]===h)) S.h=h; if(TABS.some(x=>x[0]===t)) S.t=t; })();
 addEventListener('resize',fit); fit(); apply(false);
 </script>
 </body>

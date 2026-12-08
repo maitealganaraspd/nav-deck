@@ -86,6 +86,25 @@ body[data-s="transparent"],body[data-s="white"]{--fg:#000}
 .ub.v2m .gift{color:#fff;font-weight:400;white-space:nowrap}
 .ub.v2m .gift u{text-underline-offset:2px}
 
+/* V4 · brand tabs in the utility bar. Tab style follows body[data-tabs] (Figma: Tabs / Dot, Background, Simple, Underline, Indicator) */
+.ub.v4{background:#161616;color:#fff;font-family:var(--font)}
+.ub.v4 .tabs4{display:flex;align-items:center;gap:48px;height:100%}
+.ub.v4 .t4{position:relative;display:inline-flex;align-items:center;height:100%;color:var(--mute);font-weight:400;font-size:14px;white-space:nowrap}
+.ub.v4 .t4.on{color:#fff;font-weight:500}
+.ub.v4 .p4{margin-left:auto;font-size:12px;white-space:nowrap}
+.ub.v4 .p4 u{text-underline-offset:2px}
+body[data-tabs="dot"] .ub.v4 .t4.on::after{content:"";position:absolute;left:100%;top:calc(50% - 10px);margin-left:2px;width:3px;height:3px;border-radius:50%;background:#fff}
+body[data-tabs="background"] .ub.v4 .tabs4{gap:24px}
+body[data-tabs="background"] .ub.v4 .t4.on{background:#333;padding:0 12px}
+body[data-tabs="underline"] .ub.v4 .t4.on::after{content:"";position:absolute;left:0;right:0;bottom:0;height:1px;background:#fff}
+body[data-tabs="indicator"] .ub.v4 .t4.on::after{content:"";position:absolute;left:50%;bottom:0;transform:translateX(-50%);border-left:4px solid transparent;border-right:4px solid transparent;border-bottom:5px solid #fff}
+@media (max-width:600px){
+  .ub.v4 .tabs4{gap:27px}
+  body[data-tabs="background"] .ub.v4 .tabs4{gap:4px}
+  .ub.v4 .t4{font-size:10px}
+  .ub.v4 .p4{font-size:8px}
+}
+
 /* Current state (coach.com, measured live): promo 34 + brand tabs 40 on #333, white row 96 + menu row 48; 1320 column */
 body[data-v="v0"]{--dark:#333;--col:1320px;--side:max(var(--gutter),calc((100% - 1320px) / 2))}
 body[data-v="v0"] .ub,body[data-v="v0"] .nav,body[data-v="v0"] .cr1{--side:max(var(--gutter),calc((100% - 1320px) / 2))}
@@ -303,11 +322,11 @@ const IC={
   chev:'<svg viewBox="0 0 24 24" fill="currentColor"><path fill-rule="evenodd" d="M3.336 7.322A1.124 1.124 0 003.33 8.92l7.773 7.773a.75.75 0 001.06 0l7.774-7.773a1.124 1.124 0 10-1.59-1.59l-6.713 6.714L4.918 7.33a1.124 1.124 0 00-1.583-.007z"/></svg>'
 };
 const VARIANTS=[];
-const OPTS={v0:"Current · coach.com",v1:"V1 · Logos side by side in nav",v2:"V2 · Switch in utility bar (logos)",v3:"V3 · Switch in utility bar (text)"};
+const OPTS={v0:"Current · coach.com",v1:"V1 · Logos side by side in nav",v2:"V2 · Switch in utility bar (logos)",v3:"V3 · Switch in utility bar (text)",v4:"V4 · Brand tabs in utility bar"};
 const STY={gradient:"White · gradient behind",transparent:"Black · no background",white:"Solid · white bar"};
-["v0","v1","v2","v3"].forEach(v=>["gradient","transparent","white"].forEach(s=>VARIANTS.push({id:`${v}-${s}`,v,s})));
+["v0","v1","v2","v3","v4"].forEach(v=>["gradient","transparent","white"].forEach(s=>VARIANTS.push({id:`${v}-${s}`,v,s})));
 
-const state={v:"v1",s:"gradient",brand:"coach",page:"home",pid:0,hero:"mid"};
+const state={v:"v1",s:"gradient",brand:"coach",page:"home",pid:0,hero:"mid",tabs:"underline"};
 // Hero test images: "mid" = each brand's current campaign, "dark" / "light" = same image for both brands
 const HERO_ALT={dark:"img/home/hero-dark.jpg",light:"img/home/hero-light.jpg"};
 const mq=matchMedia('(max-width:600px)');
@@ -321,6 +340,16 @@ function header(){
   const sw=(to,inner,cls)=>`<a class="${cls||''}" data-brand-to="${to}" role="button" aria-label="Go to ${to==='outlet'?'Coach Outlet':'Coach'}">${inner}</a>`;
   const icons=list=>`<div class="icons">${list.map(k=>k==='bag'?`<a class="bag" aria-label="Bag">${IC.bag}<i>${m?'':'6'}</i></a>`:`<a aria-label="${k}">${IC[k]}</a>`).join('')}</div>`;
   const ctabs=(hc,ho)=>`<div class="ctabs">${sw('coach',mark('COACH',hc,'Coach'),'ctab'+(o?'':' on'))}${sw('outlet',mark('OUTLET',ho,'Coach Outlet'),'ctab'+(o?' on':''))}</div>`;
+  if(v==='v4'){
+    // V4 · brand tabs in the utility bar (Figma: V4 section, Tabs / Dot, Background, Simple, Underline, Indicator)
+    const tabs=`<div class="tabs4">${sw('coach','Coach',o?'t4':'t4 on')}${sw('outlet','Coach Outlet',o?'t4 on':'t4')}</div>`;
+    if(m) return {ub:31,nav:48,html:`
+      <div class="ub v4">${tabs}<span class="p4"><u>Get gifts delivered by 12/24.</u></span></div>
+      <div class="nav">${brandLogo(H_.v4m)}${icons(['search','bag','menu'])}</div>`};
+    return {ub:48,nav:60,html:`
+      <div class="ub v4">${tabs}<span class="p4">Get gifts delivered by 12/24. <u>Learn More</u></span></div>
+      <div class="nav">${brandLogo(H_.v4d)}${menu()}${icons(['search','user','bag'])}</div>`};
+  }
   if(v==='v0'&&!m) return {ub:74,nav:144,html:`
       <div class="ub" style="height:34px;justify-content:center"><span class="promo" style="letter-spacing:1px">${PROMO_D}</span></div>
       <div class="ub" style="height:40px">${ctabs(8.44,8)}</div>
@@ -358,7 +387,7 @@ function header(){
 const OUT_K=0.9957;
 function logoOutlet(coachH){ return mark('OUTLET',+(coachH*OUT_K).toFixed(2),'Coach Outlet'); }
 // Heights from the Figma widths: COACH h = width × 13/114
-const H_={v1d:12.45,v2d:15.5,v3d:15.5,v1m:7.81,v2m:13.8,v3m:13.34,v2tab:7.05};
+const H_={v1d:12.45,v2d:15.5,v3d:15.5,v1m:7.81,v2m:13.8,v3m:13.34,v2tab:7.05,v4d:15.5,v4m:13.8};
 // Main menu follows the live sites: coach.com ends with Coachtopia, Coach Outlet (coach.com/shop/outlet) ends with Sale.
 const MENU={coach:["Women","Men","Bags","New","Gifts","Coachtopia"],outlet:["Women","Men","Bags","New","Gifts","Sale"]};
 function menu(){ return `<nav class="menu swap">${MENU[state.brand].map(k=>k==='Coachtopia'?`<a class="ct" data-go="plp">${mark('COACHTOPIA',15,'Coachtopia')}</a>`:`<a data-go="plp">${k}</a>`).join('')}</nav>`; }
@@ -472,7 +501,7 @@ function layout(){
   const b=document.querySelector('.buy'); if(b) b.style.top=(hdrH+0)+'px';
 }
 function render(){
-  document.body.dataset.v=state.v; document.body.dataset.s=state.s; document.body.dataset.tone=state.hero; document.body.dataset.store=state.brand; document.body.dataset.page=state.page;
+  document.body.dataset.v=state.v; document.body.dataset.s=state.s; document.body.dataset.tone=state.hero; document.body.dataset.tabs=state.tabs;document.body.dataset.store=state.brand; document.body.dataset.page=state.page;
   const view=document.getElementById('view');
   view.innerHTML=state.page==='plp'?vPLP():state.page==='pdp'?vPDP():vHome();
   layout(); bindGallery();
@@ -519,7 +548,7 @@ document.addEventListener('keydown',e=>{
   else if(e.key==='Escape') vs.classList.remove('open');
 });
 // Hash: #v1-gradient~hero-dark  (hero flag optional: dark | mid | light)
-function fromHash(){ const [id,...f]=location.hash.slice(1).split('~'); const h=f.find(x=>x.startsWith('hero-')); state.hero=h?h.slice(5):'mid'; setVariant(id||'v1-gradient',false); }
+function fromHash(){ const [id,...f]=location.hash.slice(1).split('~'); const h=f.find(x=>x.startsWith('hero-')); state.hero=h?h.slice(5):'mid'; const tb=f.find(x=>x.startsWith('tabs-')); state.tabs=tb?tb.slice(5):'underline'; setVariant(id||'v1-gradient',false); }
 window.addEventListener('hashchange',fromHash);
 fromHash();
 </script>
